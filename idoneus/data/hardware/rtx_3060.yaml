@@ -1,0 +1,9 @@
+# Authored hardware profile (source of truth). vram_gb is interpreted as GiB.
+# Basis: NVIDIA RTX 3060 12 GB consumer GPU spec.
+hardware_id: rtx_3060
+name: RTX 3060
+vram_gb: 12
+ram_gb: null        # filled by local probe (idoneus profile, Phase 6)
+cuda: true
+hardware_class: consumer_gpu
+source: vendored

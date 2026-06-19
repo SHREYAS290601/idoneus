@@ -8,7 +8,9 @@
       "Bash(git add *)",
       "Bash(git commit -q -m 'chore: scaffold package \\(pyproject, ruff, pytest, paths\\) *)",
       "Bash(python3 -m pytest tests/test_schemas.py)",
-      "Bash(git commit -q -m 'feat\\(schemas\\): enums + Pydantic models for Data_Model §6 *)"
+      "Bash(git commit -q -m 'feat\\(schemas\\): enums + Pydantic models for Data_Model §6 *)",
+      "Bash(python3 -m pytest tests/test_hardware_loader.py)",
+      "Bash(git commit -q -m 'feat\\(data\\): vendored hardware profiles + loader *)"
     ]
   }
 }

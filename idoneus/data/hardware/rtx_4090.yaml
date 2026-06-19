@@ -1,0 +1,9 @@
+# Authored hardware profile (source of truth). vram_gb is interpreted as GiB.
+# Basis: NVIDIA RTX 4090 24 GB consumer GPU spec.
+hardware_id: rtx_4090
+name: RTX 4090
+vram_gb: 24
+ram_gb: null        # filled by local probe (idoneus profile, Phase 6)
+cuda: true
+hardware_class: consumer_gpu
+source: vendored
