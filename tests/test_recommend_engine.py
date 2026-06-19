@@ -118,8 +118,10 @@ def test_none_feasible_when_context_exceeds_all_models():
 
 def test_coding_prefers_q5_over_q4_in_ranking_all_else_equal():
     # Within one model, the labeled heuristic ranks Q5 above aggressive Q4 for coding.
-    res = recommend(_constraints(model_family="deepseek"), HW)
+    # top_n is raised so both quants of the model are present (non-vacuous assertion).
+    res = recommend(_constraints(model_family="deepseek"), HW, top_n=50)
     by_key = {(s.model_id, s.quant): s.score for s in res.top}
     mid = "deepseek-r1-distill-qwen-14b"
-    if (mid, Quantization.GGUF_Q5) in by_key and (mid, Quantization.GGUF_Q4) in by_key:
-        assert by_key[(mid, Quantization.GGUF_Q5)] > by_key[(mid, Quantization.GGUF_Q4)]
+    assert (mid, Quantization.GGUF_Q5) in by_key
+    assert (mid, Quantization.GGUF_Q4) in by_key
+    assert by_key[(mid, Quantization.GGUF_Q5)] > by_key[(mid, Quantization.GGUF_Q4)]
