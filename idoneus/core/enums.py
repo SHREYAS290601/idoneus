@@ -8,10 +8,10 @@ trusted*. They are never mixed — fetched metadata is ``DataSource.FETCHED`` an
 
 from __future__ import annotations
 
-from enum import Enum
+from enum import StrEnum
 
 
-class Quantization(str, Enum):
+class Quantization(StrEnum):
     """Weight formats the wedge reasons about. Values match ``quant_files`` labels."""
 
     FP16 = "FP16"
@@ -22,7 +22,7 @@ class Quantization(str, Enum):
     GGUF_Q5 = "GGUF-Q5"
 
 
-class Runtime(str, Enum):
+class Runtime(StrEnum):
     """MVP runtimes — the consumer-GPU coding wedge (no SGLang in MVP)."""
 
     VLLM = "vLLM"
@@ -30,20 +30,20 @@ class Runtime(str, Enum):
     OLLAMA = "Ollama"
 
 
-class Task(str, Enum):
+class Task(StrEnum):
     CODING = "coding"
     REASONING = "reasoning"
     CHAT = "chat"
     SUMMARIZING = "summarizing"
 
 
-class QualityTier(str, Enum):
+class QualityTier(StrEnum):
     STRONG_CODING = "strong-coding"
     GOOD_CODING = "good-coding"
     GENERAL = "general"
 
 
-class DataSource(str, Enum):
+class DataSource(StrEnum):
     """Where a fact came from (provenance wall, Data_Model.md §7)."""
 
     VENDORED = "vendored"
@@ -52,7 +52,7 @@ class DataSource(str, Enum):
     LOCAL_BENCHMARK = "local_benchmark"
 
 
-class ConfidenceLabel(str, Enum):
+class ConfidenceLabel(StrEnum):
     """How much a recommendation claim is trusted. Never inferred from DataSource."""
 
     MEASURED = "measured"
@@ -62,7 +62,7 @@ class ConfidenceLabel(str, Enum):
     UNKNOWN = "unknown"
 
 
-class FitStatus(str, Enum):
+class FitStatus(StrEnum):
     """Output of the deterministic feasibility classifier (Rule_Engine.md §5)."""
 
     FITS = "fits"
@@ -71,7 +71,7 @@ class FitStatus(str, Enum):
     UNKNOWN = "unknown"
 
 
-class ReasonCode(str, Enum):
+class ReasonCode(StrEnum):
     """Machine-readable reasons attached to every non-``fits`` result.
 
     Reason strings exist so explanation/audit layers never invent justifications.
