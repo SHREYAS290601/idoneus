@@ -17,7 +17,7 @@ from ..constraints.models import RecommendationConstraints
 from ..enums import Quantization, Runtime
 from ..feasibility.engine import evaluate
 from ..metadata.loader import list_models, load_model
-from ..schemas import HardwareProfile, ModelMetadata
+from ..schemas import Calibration, HardwareProfile, ModelMetadata
 from .results import Candidate, CandidatePool
 
 
@@ -42,11 +42,13 @@ def _wedge_models(model_family: str | None) -> list[ModelMetadata]:
 def generate_candidates(
     constraints: RecommendationConstraints,
     hardware: HardwareProfile,
+    calibration: Calibration | None = None,
 ) -> CandidatePool:
     """Build and evaluate every routed candidate for the constraints + hardware.
 
     Returns winners (fits/borderline) and rejections (does_not_fit/unknown), each
-    rejection carrying the reason codes from its ``FitResult``.
+    rejection carrying the reason codes from its ``FitResult``. An optional
+    ``calibration`` sharpens every estimate (Rule_Engine.md §4).
     """
     feasible: list[Candidate] = []
     rejected: list[Candidate] = []
@@ -61,6 +63,7 @@ def generate_candidates(
                     hardware,
                     constraints.context_tokens,
                     constraints.batch_size,
+                    calibration,
                 )
                 candidate = Candidate(
                     model=model,

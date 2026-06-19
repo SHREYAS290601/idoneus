@@ -116,6 +116,30 @@ def test_none_feasible_when_context_exceeds_all_models():
     )
 
 
+def test_calibration_sharpens_recommend_estimates_and_is_noted():
+    from idoneus.core.schemas import Calibration
+
+    cal = Calibration(hardware_id="rtx_4090", correction_factor=1.12, n_samples=3,
+                      learned_at="2026-06-19T12:00:00Z")
+    raw = recommend(_constraints(), HW)
+    calibrated = recommend(_constraints(), HW, calibration=cal)
+
+    def _point(result, key):
+        s = next(x for x in result.top
+                 if (x.model_id, x.quant, x.runtime) == key)
+        return s.fit.estimate.point_gib
+
+    top_key = (raw.top[0].model_id, raw.top[0].quant, raw.top[0].runtime)
+    # Same config's estimate is scaled by the learned factor.
+    assert abs(_point(calibrated, top_key) - _point(raw, top_key) * 1.12) < 1e-6
+    # The calibrated estimate records the factor, but the label stays estimated.
+    cal_top = next(x for x in calibrated.top
+                   if (x.model_id, x.quant, x.runtime) == top_key)
+    assert cal_top.fit.estimate.calibration_factor == 1.12
+    assert cal_top.benchmark_confidence is ConfidenceLabel.ESTIMATED
+    assert any("calibrated" in a for a in calibrated.assumptions)
+
+
 def test_coding_prefers_q5_over_q4_in_ranking_all_else_equal():
     # Within one model, the labeled heuristic ranks Q5 above aggressive Q4 for coding.
     # top_n is raised so both quants of the model are present (non-vacuous assertion).

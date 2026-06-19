@@ -15,7 +15,7 @@ from ..constraints.models import RecommendationConstraints
 from ..enums import FitStatus
 from ..evidence.provider import EvidenceProvider, NullEvidenceProvider
 from ..feasibility import constants as fc
-from ..schemas import HardwareProfile
+from ..schemas import Calibration, HardwareProfile
 from .candidates import generate_candidates
 from .results import (
     Candidate,
@@ -41,12 +41,20 @@ def _status(feasible: list[Candidate], rejected: list[Candidate]) -> Recommendat
 
 
 def _assumptions(
-    constraints: RecommendationConstraints, top: list[ScoredConfig]
+    constraints: RecommendationConstraints,
+    top: list[ScoredConfig],
+    calibration: Calibration | None,
 ) -> list[str]:
-    notes = [
-        f"memory is an uncalibrated estimate (+/-{int(fc.MODELING_ERROR * 100)}%); "
-        f"run `idoneus benchmark` to verify on this machine",
-    ]
+    if calibration is not None:
+        notes = [
+            f"memory is calibrated for this machine (coarse scalar "
+            f"x{calibration.correction_factor:.2f}); least reliable at long context",
+        ]
+    else:
+        notes = [
+            f"memory is an uncalibrated estimate (+/-{int(fc.MODELING_ERROR * 100)}%); "
+            f"run `idoneus calibrate` to tighten it on this machine",
+        ]
     if constraints.latency_target_s is not None:
         notes.append(
             f"latency target {constraints.latency_target_s}s is unverified "
@@ -67,13 +75,18 @@ def recommend(
     hardware: HardwareProfile,
     evidence_provider: EvidenceProvider | None = None,
     weights: ScoringWeights | None = None,
+    calibration: Calibration | None = None,
     top_n: int = TOP_N,
 ) -> RecommendationResult:
-    """Rank feasible configs for the constraints; return top-N + reasoned rejections."""
+    """Rank feasible configs for the constraints; return top-N + reasoned rejections.
+
+    An optional ``calibration`` sharpens every candidate's estimate (Rule_Engine.md §4);
+    the confidence label is unaffected (only a measured row earns ``measured``).
+    """
     provider = evidence_provider if evidence_provider is not None else NullEvidenceProvider()
     weights = weights if weights is not None else DEFAULT_WEIGHTS
 
-    pool = generate_candidates(constraints, hardware)
+    pool = generate_candidates(constraints, hardware, calibration)
 
     scored: list[ScoredConfig] = []
     for candidate in pool.feasible:
@@ -96,5 +109,5 @@ def recommend(
         status=_status(pool.feasible, pool.rejected),
         top=top,
         rejected=[rejected_from(c) for c in pool.rejected],
-        assumptions=_assumptions(constraints, top),
+        assumptions=_assumptions(constraints, top, calibration),
     )
