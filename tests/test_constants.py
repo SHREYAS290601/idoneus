@@ -4,7 +4,7 @@ This test is the contract: a constant cannot change without a deliberate edit he
 an updated cited basis (CLAUDE.md). It exists so no "looks-right" number drifts in.
 """
 
-from idoneus.core.enums import Quantization
+from idoneus.core.enums import Quantization, Runtime
 from idoneus.core.feasibility import constants as c
 
 
@@ -28,7 +28,11 @@ def test_kv_element_is_fp16():
 
 
 def test_runtime_overhead_pinned():
-    assert c.RUNTIME_OVERHEAD_GIB == {"vLLM": 2.0, "llama.cpp": 0.5, "Ollama": 0.6}
+    assert c.RUNTIME_OVERHEAD_GIB == {
+        Runtime.VLLM: 2.0,
+        Runtime.LLAMA_CPP: 0.5,
+        Runtime.OLLAMA: 0.6,
+    }
 
 
 def test_modeling_and_buffer_pinned():

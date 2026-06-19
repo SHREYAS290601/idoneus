@@ -8,10 +8,9 @@ miss is a first-class outcome — the caller treats ``None`` as ``unknown`` meta
 
 from __future__ import annotations
 
-import yaml
-
 from idoneus import paths
 
+from ..datafiles import list_stems, load_one
 from ..schemas import ModelMetadata
 
 
@@ -22,13 +21,9 @@ def load_model(model_id: str) -> ModelMetadata | None:
     step exists in the MVP; the rest are deferred to Phase 4. A clean miss returns
     ``None`` and never fabricates metadata.
     """
-    path = paths.MODELS_DIR / f"{model_id}.yaml"
-    if not path.is_file():
-        return None  # fetched cache + HF fetch are Phase 4; offline miss is honest
-    data = yaml.safe_load(path.read_text())
-    return ModelMetadata(**data)
+    return load_one(paths.MODELS_DIR / f"{model_id}.yaml", ModelMetadata)
 
 
 def list_models() -> list[str]:
     """All vendored model ids, sorted."""
-    return sorted(p.stem for p in paths.MODELS_DIR.glob("*.yaml"))
+    return list_stems(paths.MODELS_DIR)

@@ -1,9 +1,19 @@
 """End-to-end feasibility verdicts — the deterministic Evaluation.md §3 cases."""
 
-from idoneus.core.enums import FitStatus, Quantization, ReasonCode, Runtime
+import pytest
+
+from idoneus.core.enums import (
+    DataSource,
+    FitStatus,
+    QualityTier,
+    Quantization,
+    ReasonCode,
+    Runtime,
+)
 from idoneus.core.feasibility.engine import evaluate, evaluate_config
 from idoneus.core.hardware.loader import load_hardware
 from idoneus.core.metadata.loader import load_model
+from idoneus.core.schemas import ModelMetadata
 
 
 def test_fp16_over_vram_rejected_with_weights_reason():
@@ -75,3 +85,43 @@ def test_borderline_when_band_straddles_limit():
     )
     assert res.status is FitStatus.BORDERLINE
     assert res.reason_codes  # borderline still carries a reason
+
+
+def test_non_positive_workload_rejected():
+    # A zero/negative workload is a usage error, not a free-fitting config.
+    with pytest.raises(ValueError):
+        evaluate_config("qwen2.5-coder-7b", Quantization.FP16, Runtime.VLLM, "rtx_4090", 0)
+    with pytest.raises(ValueError):
+        evaluate_config(
+            "qwen2.5-coder-7b", Quantization.FP16, Runtime.VLLM, "rtx_4090", 4096,
+            batch_size=0,
+        )
+
+
+def test_context_over_model_max_is_flagged_distinctly():
+    # 7B model max is 32768; a 131072 request is impossible regardless of VRAM.
+    res = evaluate_config(
+        "qwen2.5-coder-7b", Quantization.AWQ_4BIT, Runtime.VLLM, "rtx_4090", 131072
+    )
+    assert res.status is FitStatus.DOES_NOT_FIT
+    assert res.reason_codes == [ReasonCode.CONTEXT_EXCEEDS_MODEL_MAX]
+    # ...and is NOT misreported as a memory failure.
+    assert ReasonCode.KV_CACHE_EXCEEDS_REMAINING_MEMORY not in res.reason_codes
+
+
+def test_overflow_reason_blames_footprint_not_kv_when_kv_negligible():
+    # Weights (~23.8 GiB) fit under 24 GiB alone, but weights+overhead+buffer overrun
+    # at a tiny 128-token context where KV is negligible. KV must not take the blame.
+    big = ModelMetadata(
+        model_id="synthetic-12-8b", family="qwen", params_billion=12.8, layers=48,
+        hidden_size=5120, num_attention_heads=40, num_key_value_heads=8,
+        max_context_tokens=32768, tokenizer="qwen2", architecture="qwen2",
+        quant_files=[Quantization.FP16], quality_tier=QualityTier.GENERAL,
+        source=DataSource.VENDORED,
+    )
+    hw = load_hardware("rtx_3090")  # 24 GiB
+    res = evaluate(big, Quantization.FP16, Runtime.VLLM, hw, context_tokens=128)
+    assert res.estimate.weights_gib < hw.vram_gb  # weights alone fit
+    assert res.estimate.kv_cache_gib < 0.05  # KV is negligible
+    assert res.status is FitStatus.DOES_NOT_FIT
+    assert res.reason_codes == [ReasonCode.MODEL_WEIGHTS_EXCEED_VRAM]

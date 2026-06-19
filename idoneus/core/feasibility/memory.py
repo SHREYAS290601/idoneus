@@ -47,7 +47,7 @@ def estimate_total(
     """Full component breakdown + uncalibrated +/- band for one config + workload."""
     weights = weight_memory_gib(model.params_billion, quant)
     kv = kv_cache_gib(model, context_tokens, batch_size)
-    runtime_overhead = c.RUNTIME_OVERHEAD_GIB[runtime.value]
+    runtime_overhead = c.RUNTIME_OVERHEAD_GIB[runtime]
     activation = c.ACTIVATION_FRACTION * weights
 
     point = weights + kv + runtime_overhead + activation

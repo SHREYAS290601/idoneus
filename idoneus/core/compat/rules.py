@@ -15,5 +15,5 @@ from ..schemas import CompatRule
 def load_rules() -> tuple[CompatRule, ...]:
     """All authored compatibility rules (cached; the table is static data)."""
     path = paths.COMPAT_DIR / "runtime_quant.yaml"
-    data = yaml.safe_load(path.read_text())
-    return tuple(CompatRule(**row) for row in data["rules"])
+    data = yaml.safe_load(path.read_text()) or {}
+    return tuple(CompatRule(**row) for row in data.get("rules", []))

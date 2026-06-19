@@ -10,7 +10,7 @@ is interpreted as GiB so estimates and the limit share one unit.
 
 from __future__ import annotations
 
-from ..enums import Quantization
+from ..enums import Quantization, Runtime
 
 #: Bytes in one GiB. We work in GiB end-to-end (matches reported GPU VRAM capacity).
 BYTES_PER_GIB: int = 2**30
@@ -45,10 +45,10 @@ KV_BYTES_PER_ELEMENT: float = 2.0
 #   llama.cpp: lightweight compute buffer.
 #   Ollama:    wraps llama.cpp with a slightly larger resident footprint.
 # --------------------------------------------------------------------------- #
-RUNTIME_OVERHEAD_GIB: dict[str, float] = {
-    "vLLM": 2.0,
-    "llama.cpp": 0.5,
-    "Ollama": 0.6,
+RUNTIME_OVERHEAD_GIB: dict[Runtime, float] = {
+    Runtime.VLLM: 2.0,
+    Runtime.LLAMA_CPP: 0.5,
+    Runtime.OLLAMA: 0.6,
 }
 
 #: Activation working set as a fraction of weight memory (batch=1 inference). Coarse

@@ -30,6 +30,9 @@ def evaluate(
 
     ``model is None`` means metadata could not be resolved -> honest ``unknown``.
     """
+    if context_tokens <= 0 or batch_size <= 0:
+        raise ValueError("context_tokens and batch_size must be positive")
+
     if model is None:
         return FitResult(
             status=FitStatus.UNKNOWN,
@@ -37,6 +40,19 @@ def evaluate(
             available_gib=hardware.vram_gb,
             confidence=ConfidenceLabel.UNKNOWN,
             notes="no metadata for this model; not guessing",
+        )
+
+    if context_tokens > model.max_context_tokens:
+        # The model cannot serve this context at all — not a memory verdict.
+        return FitResult(
+            status=FitStatus.DOES_NOT_FIT,
+            reason_codes=[ReasonCode.CONTEXT_EXCEEDS_MODEL_MAX],
+            available_gib=hardware.vram_gb,
+            confidence=ConfidenceLabel.ESTIMATED,
+            notes=(
+                f"requested {context_tokens} tokens exceeds model max "
+                f"{model.max_context_tokens}"
+            ),
         )
 
     compat_reasons = check_compatibility(model, quant, runtime, hardware)
