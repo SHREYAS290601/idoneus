@@ -1,0 +1,15 @@
+# Authored from Qwen/Qwen2.5-Coder-32B-Instruct config.json (HF, main).
+# Architecture numbers are copied facts, not estimates.
+model_id: qwen2.5-coder-32b
+family: qwen
+params_billion: 32
+layers: 64
+hidden_size: 5120
+num_attention_heads: 40
+num_key_value_heads: 8
+max_context_tokens: 32768
+tokenizer: qwen2
+architecture: qwen2
+quant_files: [FP16, AWQ-4bit, GPTQ-4bit, GGUF-Q4, GGUF-Q5]
+quality_tier: strong-coding
+source: vendored
