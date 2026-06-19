@@ -1,0 +1,51 @@
+# Authored runtime x quantization compatibility table (source of truth).
+# A (runtime, quantization) pair is supported ONLY if a row exists here. Absence is
+# how routing happens: AWQ/GPTQ have rows only under vLLM, so they route to vLLM;
+# GGUF has rows only under llama.cpp/Ollama, so it routes there. SGLang is out of the
+# MVP wedge and intentionally absent. Cite the runtime's own docs in `notes`.
+rules:
+  # --- vLLM: GPU serving for full-precision and GPU quant formats ---
+  - runtime: vLLM
+    quantization: FP16
+    gpu_required: true
+    cpu_supported: false
+    notes: "vLLM serves FP16/BF16 weights on CUDA GPUs."
+  - runtime: vLLM
+    quantization: INT8
+    gpu_required: true
+    cpu_supported: false
+    notes: "vLLM supports INT8 (e.g. W8A8) on supported GPUs."
+  - runtime: vLLM
+    quantization: AWQ-4bit
+    gpu_required: true
+    cpu_supported: false
+    notes: "vLLM AWQ kernels are GPU-only."
+  - runtime: vLLM
+    quantization: GPTQ-4bit
+    gpu_required: true
+    cpu_supported: false
+    notes: "vLLM GPTQ kernels are GPU-only."
+
+  # --- llama.cpp: GGUF, CPU-capable with optional GPU offload ---
+  - runtime: llama.cpp
+    quantization: GGUF-Q4
+    gpu_required: false
+    cpu_supported: true
+    notes: "llama.cpp runs GGUF on CPU; GPU layers optional."
+  - runtime: llama.cpp
+    quantization: GGUF-Q5
+    gpu_required: false
+    cpu_supported: true
+    notes: "llama.cpp runs GGUF on CPU; GPU layers optional."
+
+  # --- Ollama: wraps llama.cpp, GGUF only ---
+  - runtime: Ollama
+    quantization: GGUF-Q4
+    gpu_required: false
+    cpu_supported: true
+    notes: "Ollama serves GGUF via llama.cpp; may offload to RAM when VRAM is short."
+  - runtime: Ollama
+    quantization: GGUF-Q5
+    gpu_required: false
+    cpu_supported: true
+    notes: "Ollama serves GGUF via llama.cpp; may offload to RAM when VRAM is short."

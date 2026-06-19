@@ -12,7 +12,9 @@
       "Bash(python3 -m pytest tests/test_hardware_loader.py)",
       "Bash(git commit -q -m 'feat\\(data\\): vendored hardware profiles + loader *)",
       "Bash(python3 -m pytest tests/test_metadata_loader.py)",
-      "Bash(git commit -q -m 'feat\\(data\\): vendored model metadata \\(6 models\\) + loader *)"
+      "Bash(git commit -q -m 'feat\\(data\\): vendored model metadata \\(6 models\\) + loader *)",
+      "Bash(python3 -m pytest tests/test_compat_filter.py)",
+      "Bash(git commit -q -m 'feat\\(compat\\): runtime x quant table + rules loader + compatibility filter *)"
     ]
   }
 }
