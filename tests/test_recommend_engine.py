@@ -1,0 +1,125 @@
+"""Recommendation engine: ranking, evidence wiring, honest latency, rejections."""
+
+from idoneus.core.constraints.models import RecommendationConstraints
+from idoneus.core.enums import (
+    ConfidenceLabel,
+    Quantization,
+    ReasonCode,
+    Task,
+)
+from idoneus.core.evidence.provider import EvidenceGrade, EvidenceMatch, none_match
+from idoneus.core.hardware.loader import load_hardware
+from idoneus.core.recommend.engine import recommend
+from idoneus.core.recommend.results import RecommendationStatus
+
+HW = load_hardware("rtx_4090")
+
+
+def _constraints(**kw):
+    base = dict(task=Task.CODING, context_tokens=16384)
+    base.update(kw)
+    return RecommendationConstraints(**base)
+
+
+class StubExactProvider:
+    """Returns an exact (measured) match for one target config, none otherwise."""
+
+    def __init__(self, model_id, quant, runtime):
+        self.target = (model_id, quant, runtime)
+
+    def lookup(self, model_id, quant, runtime, hardware_id, context_tokens, batch_size=1):
+        if (model_id, quant, runtime) == self.target:
+            return EvidenceMatch(
+                grade=EvidenceGrade.EXACT, confidence=ConfidenceLabel.MEASURED
+            )
+        return none_match()
+
+
+class StubNearProvider:
+    def lookup(self, model_id, quant, runtime, hardware_id, context_tokens, batch_size=1):
+        return EvidenceMatch(
+            grade=EvidenceGrade.NEAR,
+            confidence=ConfidenceLabel.DERIVED_FROM_SIMILAR_BENCHMARK,
+            note="measured on RTX 3090, you have RTX 4090",
+        )
+
+
+def test_recommend_returns_top3_and_rejections():
+    res = recommend(_constraints(), HW)
+    assert res.status is RecommendationStatus.FOUND
+    assert 1 <= len(res.top) <= 3
+    assert res.rejected  # FP16 large models etc. are rejected with reasons
+    # Ranking is by descending score.
+    scores = [s.score for s in res.top]
+    assert scores == sorted(scores, reverse=True)
+
+
+def test_every_rejected_config_has_a_reason():
+    res = recommend(_constraints(context_tokens=32768), HW)
+    for rej in res.rejected:
+        assert rej.reason_codes
+
+
+def test_measured_config_ranks_higher_than_unmeasured():
+    # Baseline: no evidence anywhere -> all 'estimated'.
+    base = recommend(_constraints(), HW)
+    target = base.top[-1]  # take a lower-ranked feasible config
+    base_score = target.score
+
+    provider = StubExactProvider(target.model_id, target.quant, target.runtime)
+    boosted = recommend(_constraints(), HW, evidence_provider=provider)
+
+    same = next(
+        s
+        for s in boosted.top
+        if (s.model_id, s.quant, s.runtime)
+        == (target.model_id, target.quant, target.runtime)
+    )
+    # The measured row raises both its confidence label and its score (Eval §3).
+    assert same.benchmark_confidence is ConfidenceLabel.MEASURED
+    assert same.score > base_score
+    # And it now ranks first among the winners.
+    assert boosted.top[0].benchmark_confidence is ConfidenceLabel.MEASURED
+
+
+def test_near_match_labeled_derived_never_measured():
+    res = recommend(_constraints(), HW, evidence_provider=StubNearProvider())
+    assert res.top
+    for s in res.top:
+        assert s.benchmark_confidence is ConfidenceLabel.DERIVED_FROM_SIMILAR_BENCHMARK
+        assert s.evidence.confidence is not ConfidenceLabel.MEASURED
+
+
+def test_no_exact_latency_claim_without_a_measured_row():
+    res = recommend(_constraints(latency_target_s=10.0), HW)
+    for s in res.top:
+        # The target is echoed as unverified; there is no latency number on the config.
+        assert s.latency_status is ReasonCode.LATENCY_TARGET_UNVERIFIED
+        assert not hasattr(s, "latency_ms")
+    assert any("unverified" in a for a in res.assumptions)
+
+
+def test_default_run_is_all_estimated_and_flags_it():
+    res = recommend(_constraints(), HW)
+    assert all(s.benchmark_confidence is ConfidenceLabel.ESTIMATED for s in res.top)
+    assert any("estimated" in a for a in res.assumptions)
+
+
+def test_none_feasible_when_context_exceeds_all_models():
+    # qwen models max out at 32768; a 40k request leaves nothing feasible.
+    res = recommend(_constraints(model_family="qwen", context_tokens=40000), HW)
+    assert res.status is RecommendationStatus.NONE_FEASIBLE
+    assert res.top == []
+    assert res.rejected
+    assert all(
+        ReasonCode.CONTEXT_EXCEEDS_MODEL_MAX in r.reason_codes for r in res.rejected
+    )
+
+
+def test_coding_prefers_q5_over_q4_in_ranking_all_else_equal():
+    # Within one model, the labeled heuristic ranks Q5 above aggressive Q4 for coding.
+    res = recommend(_constraints(model_family="deepseek"), HW)
+    by_key = {(s.model_id, s.quant): s.score for s in res.top}
+    mid = "deepseek-r1-distill-qwen-14b"
+    if (mid, Quantization.GGUF_Q5) in by_key and (mid, Quantization.GGUF_Q4) in by_key:
+        assert by_key[(mid, Quantization.GGUF_Q5)] > by_key[(mid, Quantization.GGUF_Q4)]
