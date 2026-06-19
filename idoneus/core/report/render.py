@@ -16,9 +16,15 @@ from __future__ import annotations
 from ..ai.client import LLMClient
 from ..claims import Claim, Report, ReportSection
 from ..doctor.results import DoctorResult
-from ..enums import ConfidenceLabel
+from ..enums import ConfidenceLabel, ReasonCode
 from ..recommend.results import RecommendationResult, RecommendationStatus
 from .explain import claim_for_rejection, claims_for_doctor, claims_for_scored
+
+#: Backings whose claims carry a *decision* (the fit verdict, the recommendation verdict,
+#: or a rejection reason). The AI paraphrase must never touch these — softening a
+#: `does_not_fit` or the verdict is the exact anti-pattern Agents.md §2/§6 forbids.
+_PROTECTED_BACKING_PREFIXES = ("rule:fit", "rule:verdict")
+_REASON_BACKINGS = frozenset(code.value for code in ReasonCode)
 
 _VERDICT = {
     RecommendationStatus.FOUND: "Verdict: run #1; verify with `idoneus benchmark`",
@@ -119,7 +125,17 @@ def paraphrase_report(report: Report, llm: LLMClient) -> Report:
     return Report(title=report.title, sections=sections)
 
 
+def _is_decision_bearing(claim: Claim) -> bool:
+    return (
+        claim.backing.startswith(_PROTECTED_BACKING_PREFIXES)
+        or claim.backing in _REASON_BACKINGS
+    )
+
+
 def _paraphrase_claim(claim: Claim, llm: LLMClient) -> Claim:
+    # Never let AI rephrase a verdict / fit decision / rejection reason (Agents.md §2).
+    if _is_decision_bearing(claim):
+        return claim
     rewritten = llm.complete(
         prompt=claim.text,
         system="Rephrase this claim in plain language. Do not add or change any number.",

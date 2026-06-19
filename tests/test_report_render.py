@@ -68,16 +68,47 @@ def test_null_llm_paraphrase_is_a_noop():
     assert to_markdown(same) == to_markdown(report)
 
 
+def test_paraphrase_never_touches_decision_bearing_claims():
+    # AI must not soften a verdict / fit decision / rejection reason (Agents.md §2/§6).
+    class SofteningClient:
+        def complete(self, prompt: str, system: str | None = None) -> str:
+            return "it'll probably be totally fine"
+
+    res = recommend(
+        RecommendationConstraints(task=Task.CODING, context_tokens=40000,
+                                  model_family="qwen"),  # forces rejections + no-feasible
+        HW,
+    )
+    report = build_report(res)
+    para = paraphrase_report(report, SofteningClient())
+    for section in para.sections:
+        for claim in section.claims:
+            if (
+                claim.backing.startswith(("rule:fit", "rule:verdict"))
+                or claim.backing in {"model_weights_exceed_vram", "context_exceeds_model_max"}
+            ):
+                assert claim.text != "it'll probably be totally fine"
+
+
 def test_stub_llm_paraphrase_preserves_labels():
     class UpperClient:
         def complete(self, prompt: str, system: str | None = None) -> str:
             return prompt.upper()
 
+    from idoneus.core.report.render import _is_decision_bearing
+
     report = build_report(_result())
     para = paraphrase_report(report, UpperClient())
-    # Text changed, labels/backings preserved.
+    # Labels/backings always preserved; non-decision claims are paraphrased, while
+    # decision-bearing claims (fit/verdict/reasons) are left verbatim.
+    changed = 0
     for orig_s, new_s in zip(report.sections, para.sections, strict=True):
         for orig_c, new_c in zip(orig_s.claims, new_s.claims, strict=True):
-            assert new_c.text == orig_c.text.upper()
             assert new_c.label is orig_c.label
             assert new_c.backing == orig_c.backing
+            if _is_decision_bearing(orig_c):
+                assert new_c.text == orig_c.text  # untouched
+            else:
+                assert new_c.text == orig_c.text.upper()
+                changed += 1
+    assert changed > 0  # some claims were actually paraphrased

@@ -116,7 +116,9 @@ def claim_for_rejection(rejection: RejectedConfig) -> Claim:
     """One claim summarizing why a config was rejected (always carries a reason)."""
     reasons = "; ".join(REASON_TEXT[c] for c in rejection.reason_codes)
     label = _fit_label(rejection.status)
-    return Claim(text=reasons, label=label, backing=rejection.reason_codes[0].value)
+    # Engine guarantees a reason for any non-fit; guard the contract defensively anyway.
+    backing = rejection.reason_codes[0].value if rejection.reason_codes else "rule:rejected"
+    return Claim(text=reasons or "rejected", label=label, backing=backing)
 
 
 def claims_for_doctor(result: DoctorResult) -> list[Claim]:
