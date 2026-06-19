@@ -63,6 +63,19 @@ SAFETY_BUFFER_GIB: float = 1.0
 #: point * (1 +/- MODELING_ERROR). This is the dominant uncertainty pre-calibration.
 MODELING_ERROR: float = 0.10
 
+#: Uncertainty of a CALIBRATED point estimate, as a +/- fraction. Once a per-machine
+#: scalar removes the systematic bias, the residual band is smaller. Basis: roughly half
+#: the uncalibrated MODELING_ERROR — coarse but tighter; per-class correction (which
+#: would tighten further) is future work (Architecture.md §11).
+CALIBRATED_MODELING_ERROR: float = 0.05
+
+#: Context (tokens) beyond which a coarse calibration scalar is least reliable. A scalar
+#: learned from chat-sized (<= this) benchmarks does not capture long-context KV growth,
+#: so beyond the ceiling the engine keeps the WIDE uncalibrated band and flags it rather
+#: than narrowing silently (Architecture.md §11, Data_Model.md §6.5). Aligned to a
+#: CONTEXT_BANDS edge.
+CALIBRATION_LONGCTX_CEILING_TOKENS: int = 8192
+
 #: Context-length buckets (upper-inclusive, tokens) used to grade benchmark evidence
 #: reuse (Benchmark_Schema.md §3). Aligned to common power-of-two context settings.
 CONTEXT_BANDS: tuple[int, ...] = (4096, 8192, 16384, 32768)

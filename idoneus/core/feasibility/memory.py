@@ -10,7 +10,7 @@ error) so no bare number ever leaves the engine.
 from __future__ import annotations
 
 from ..enums import Quantization, Runtime
-from ..schemas import MemoryEstimate, ModelMetadata
+from ..schemas import Calibration, MemoryEstimate, ModelMetadata
 from . import constants as c
 
 
@@ -43,12 +43,33 @@ def estimate_total(
     runtime: Runtime,
     context_tokens: int,
     batch_size: int = 1,
+    calibration: Calibration | None = None,
 ) -> MemoryEstimate:
-    """Full component breakdown + uncalibrated +/- band for one config + workload."""
+    """Full component breakdown + +/- band for one config + workload.
+
+    When a per-machine ``calibration`` is supplied (Rule_Engine.md §4), the learned
+    scalar multiplies the modeled footprint to remove the systematic bias, and the band
+    tightens (``CALIBRATED_MODELING_ERROR``) — except at long context, where a coarse
+    scalar is least reliable and the WIDE uncalibrated band is kept (the caller flags it).
+    The safety buffer is a fixed margin and is never scaled.
+    """
     weights = weight_memory_gib(model.params_billion, quant)
     kv = kv_cache_gib(model, context_tokens, batch_size)
     runtime_overhead = c.RUNTIME_OVERHEAD_GIB[runtime]
     activation = c.ACTIVATION_FRACTION * weights
+
+    if calibration is not None:
+        factor = calibration.correction_factor
+        weights *= factor
+        kv *= factor
+        runtime_overhead *= factor
+        activation *= factor
+        long_context = context_tokens > c.CALIBRATION_LONGCTX_CEILING_TOKENS
+        error = c.MODELING_ERROR if long_context else c.CALIBRATED_MODELING_ERROR
+        calibration_factor: float | None = factor
+    else:
+        error = c.MODELING_ERROR
+        calibration_factor = None
 
     point = weights + kv + runtime_overhead + activation
     return MemoryEstimate(
@@ -58,6 +79,7 @@ def estimate_total(
         activation_gib=activation,
         safety_buffer_gib=c.SAFETY_BUFFER_GIB,
         point_gib=point,
-        low_gib=point * (1 - c.MODELING_ERROR),
-        high_gib=point * (1 + c.MODELING_ERROR),
+        low_gib=point * (1 - error),
+        high_gib=point * (1 + error),
+        calibration_factor=calibration_factor,
     )

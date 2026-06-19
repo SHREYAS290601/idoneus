@@ -41,6 +41,15 @@ def test_modeling_and_buffer_pinned():
     assert c.MODELING_ERROR == 0.10
 
 
+def test_calibration_constants_pinned():
+    assert c.CALIBRATED_MODELING_ERROR == 0.05
+    assert c.CALIBRATION_LONGCTX_CEILING_TOKENS == 8192
+    # A calibrated band must be tighter than an uncalibrated one.
+    assert c.CALIBRATED_MODELING_ERROR < c.MODELING_ERROR
+    # The long-context ceiling is a real band edge so bucketing stays consistent.
+    assert c.CALIBRATION_LONGCTX_CEILING_TOKENS in c.CONTEXT_BANDS
+
+
 def test_context_bands_pinned():
     assert c.CONTEXT_BANDS == (4096, 8192, 16384, 32768)
 

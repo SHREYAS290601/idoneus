@@ -13,7 +13,8 @@ from ..compat.filter import check_compatibility
 from ..enums import ConfidenceLabel, FitStatus, Quantization, ReasonCode, Runtime
 from ..hardware.loader import load_hardware
 from ..metadata.loader import load_model
-from ..schemas import FitResult, HardwareProfile, ModelMetadata
+from ..schemas import Calibration, FitResult, HardwareProfile, ModelMetadata
+from . import constants as c
 from .classify import classify_memory
 from .memory import estimate_total
 
@@ -25,10 +26,13 @@ def evaluate(
     hardware: HardwareProfile,
     context_tokens: int,
     batch_size: int = 1,
+    calibration: Calibration | None = None,
 ) -> FitResult:
     """Evaluate one (model, quant, runtime, hardware, workload) candidate.
 
-    ``model is None`` means metadata could not be resolved -> honest ``unknown``.
+    ``model is None`` means metadata could not be resolved -> honest ``unknown``. An
+    optional ``calibration`` (Rule_Engine.md §4) sharpens the estimate; it never changes
+    the confidence label and is flagged as least reliable at long context.
     """
     if context_tokens <= 0 or batch_size <= 0:
         raise ValueError("context_tokens and batch_size must be positive")
@@ -64,8 +68,24 @@ def evaluate(
             confidence=ConfidenceLabel.ESTIMATED,
         )
 
-    estimate = estimate_total(model, quant, runtime, context_tokens, batch_size)
-    return classify_memory(estimate, hardware.vram_gb)
+    estimate = estimate_total(
+        model, quant, runtime, context_tokens, batch_size, calibration
+    )
+    result = classify_memory(estimate, hardware.vram_gb)
+    if calibration is not None:
+        result = result.model_copy(update={"notes": _calibration_note(context_tokens)})
+    return result
+
+
+def _calibration_note(context_tokens: int) -> str:
+    note = "estimate calibrated (coarse scalar) for this machine"
+    if context_tokens > c.CALIBRATION_LONGCTX_CEILING_TOKENS:
+        note += (
+            f"; calibration is least reliable beyond "
+            f"{c.CALIBRATION_LONGCTX_CEILING_TOKENS} tokens — verify with "
+            f"`idoneus benchmark`"
+        )
+    return note
 
 
 def evaluate_config(

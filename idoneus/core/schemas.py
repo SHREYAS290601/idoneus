@@ -144,6 +144,10 @@ class MemoryEstimate(_Base):
     low_gib: float  # point * (1 - modeling_error)
     high_gib: float  # point * (1 + modeling_error)
     unit: str = "GiB"
+    #: The per-machine correction applied to this estimate, if any (Data_Model §6.5).
+    #: ``None`` means uncalibrated (raw theory). Recorded so the number's provenance is
+    #: honest; it does NOT change the confidence label (only a measured row earns that).
+    calibration_factor: float | None = None
 
 
 class FitResult(_Base):
