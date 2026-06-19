@@ -73,7 +73,10 @@ def evaluate(
     )
     result = classify_memory(estimate, hardware.vram_gb)
     if calibration is not None:
-        result = result.model_copy(update={"notes": _calibration_note(context_tokens)})
+        note = _calibration_note(context_tokens)
+        # Preserve any note the classifier set rather than overwriting it.
+        combined = f"{result.notes}; {note}" if result.notes else note
+        result = result.model_copy(update={"notes": combined})
     return result
 
 

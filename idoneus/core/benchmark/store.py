@@ -142,9 +142,11 @@ class BenchmarkStore:
         self, model_id: str, quantization: str, runtime: str
     ) -> list[BenchmarkRow]:
         """All measured rows for one (model, quant, runtime), newest first."""
+        # id is monotonic for an append-only table, so it is a reliable chronological
+        # order independent of measured_at string formatting (Z vs +00:00).
         rows = self._conn.execute(
             "SELECT * FROM benchmark WHERE model_id = ? AND quantization = ? "
-            "AND runtime = ? ORDER BY measured_at DESC, id DESC",
+            "AND runtime = ? ORDER BY id DESC",
             (model_id, quantization, runtime),
         ).fetchall()
         return [_to_benchmark(r) for r in rows]
