@@ -37,6 +37,12 @@ class Task(StrEnum):
     SUMMARIZING = "summarizing"
 
 
+class Deployment(StrEnum):
+    """Where inference runs. MVP wedge is local-only (Architecture.md §2)."""
+
+    LOCAL = "local"
+
+
 class QualityTier(StrEnum):
     STRONG_CODING = "strong-coding"
     GOOD_CODING = "good-coding"
