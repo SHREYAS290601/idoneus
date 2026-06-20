@@ -8,7 +8,6 @@ and a learned correction tightens the ranges — with no change to the core engi
 from __future__ import annotations
 
 import typer
-from pydantic import ValidationError
 
 from ...core.ai.client import NullLLMClient
 from ...core.benchmark.retriever import SqliteEvidenceProvider
@@ -21,6 +20,7 @@ from ...core.recommend.results import RecommendationStatus
 from ..app import ExitCode, app
 from ..format import format_recommendation, to_json
 from ..hardware import resolve_hardware
+from ..inputs import constraints_from_flags
 
 _STATUS_EXIT = {
     RecommendationStatus.FOUND: ExitCode.SUCCESS,
@@ -94,18 +94,6 @@ def _build_constraints(
             raise typer.Exit(ExitCode.USAGE)
         return parsed.constraints  # type: ignore[return-value]
 
-    if task is None or context is None:
-        typer.echo("provide --task and --context (or --text)", err=True)
-        raise typer.Exit(ExitCode.USAGE)
-    try:
-        return RecommendationConstraints(
-            task=task,
-            context_tokens=context,
-            output_tokens=output_tokens,
-            latency_target_s=latency,
-            model_family=model_family,
-            deployment=deployment,
-        )
-    except ValidationError as exc:
-        typer.echo(f"invalid constraints: {exc}", err=True)
-        raise typer.Exit(ExitCode.USAGE) from exc
+    return constraints_from_flags(
+        task, context, output_tokens, latency, model_family, deployment
+    )
