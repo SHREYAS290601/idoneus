@@ -14,11 +14,18 @@ SQLite file must never be placed under the cache dir.
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 import platformdirs
 
 _APP_NAME = "idoneus"
+
+#: Env overrides so the CLI and tests can redirect the OS dirs (e.g. to a temp path)
+#: without touching a user's real cache/data. The provenance wall still holds: the
+#: SQLite store separately refuses any path under the cache dir.
+_DATA_DIR_ENV = "IDONEUS_DATA_DIR"
+_CACHE_DIR_ENV = "IDONEUS_CACHE_DIR"
 
 #: Authored, vendored source-of-truth data shipped with the package.
 DATA_DIR: Path = Path(__file__).resolve().parent / "data"
@@ -28,13 +35,21 @@ COMPAT_DIR: Path = DATA_DIR / "compat"
 
 
 def cache_dir() -> Path:
-    """OS cache dir for fetched metadata (disposable). Not created here."""
-    return Path(platformdirs.user_cache_dir(_APP_NAME))
+    """OS cache dir for fetched metadata (disposable). Not created here.
+
+    Honors ``IDONEUS_CACHE_DIR`` so tests/CI can redirect it to a temp path.
+    """
+    override = os.environ.get(_CACHE_DIR_ENV)
+    return Path(override) if override else Path(platformdirs.user_cache_dir(_APP_NAME))
 
 
 def data_dir() -> Path:
-    """OS data dir for the measured SQLite store (precious). Not created here."""
-    return Path(platformdirs.user_data_dir(_APP_NAME))
+    """OS data dir for the measured SQLite store (precious). Not created here.
+
+    Honors ``IDONEUS_DATA_DIR`` so tests/CI can redirect it to a temp path.
+    """
+    override = os.environ.get(_DATA_DIR_ENV)
+    return Path(override) if override else Path(platformdirs.user_data_dir(_APP_NAME))
 
 
 def sqlite_path() -> Path:
