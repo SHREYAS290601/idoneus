@@ -1,0 +1,8 @@
+hardware_id: rtx_3050_8gb
+name: RTX 3050 8GB
+vram_gb: 8
+memory_bandwidth_gbps: 224
+ram_gb: null
+cuda: true
+hardware_class: consumer_gpu
+source: vendored

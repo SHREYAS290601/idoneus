@@ -1,0 +1,15 @@
+# Authored from THUDM/codegeex4-all-9b config.json.
+# Architecture numbers are copied facts, not estimates.
+model_id: codegeex4-all-9b
+family: glm
+params_billion: 9
+layers: 40
+hidden_size: 4096
+num_attention_heads: 32
+num_key_value_heads: 2
+max_context_tokens: 131072
+tokenizer: chatglm
+architecture: chatglm
+quant_files: [FP16, GPTQ-4bit, GGUF-Q4, GGUF-Q5]
+quality_tier: good-coding
+source: vendored

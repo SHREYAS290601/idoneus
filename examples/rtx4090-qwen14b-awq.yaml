@@ -1,0 +1,10 @@
+# Top pick for RTX 4090 · 16k coding context (Plan §8 demo config).
+# Use with: idoneus doctor --config examples/rtx4090-qwen14b-awq.yaml
+#            idoneus benchmark --config examples/rtx4090-qwen14b-awq.yaml  (needs a runner)
+model_id: qwen2.5-coder-14b
+quant: AWQ-4bit
+runtime: vLLM
+hardware_id: rtx_4090
+context_tokens: 16384
+output_tokens: 512
+batch_size: 1

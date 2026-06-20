@@ -3,6 +3,8 @@
 hardware_id: rtx_4090
 name: RTX 4090
 vram_gb: 24
+memory_bandwidth_gbps: 1008
+fp8: true
 ram_gb: null        # filled by local probe (idoneus profile, Phase 6)
 cuda: true
 hardware_class: consumer_gpu

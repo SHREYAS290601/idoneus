@@ -1,0 +1,9 @@
+hardware_id: m2_ultra_192gb
+name: Apple M2 Ultra 192GB
+unified_memory_gb: 192
+memory_bandwidth_gbps: 800
+engine_maturity: metal_llama_cpp
+ram_gb: null
+cuda: false
+hardware_class: apple_silicon
+source: vendored

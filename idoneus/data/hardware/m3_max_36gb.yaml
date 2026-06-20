@@ -1,0 +1,11 @@
+# Authored hardware profile (source of truth). Apple Silicon uses unified memory,
+# not discrete GPU VRAM.
+hardware_id: m3_max_36gb
+name: Apple M3 Max 36GB
+unified_memory_gb: 36
+memory_bandwidth_gbps: 300
+engine_maturity: metal_llama_cpp
+ram_gb: null        # filled by local probe (idoneus profile)
+cuda: false
+hardware_class: apple_silicon
+source: vendored

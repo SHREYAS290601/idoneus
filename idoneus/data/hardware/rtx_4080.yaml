@@ -1,0 +1,9 @@
+# Authored hardware profile (source of truth). vram_gb is interpreted as GiB.
+# Basis: NVIDIA GeForce RTX 4080 16 GB consumer GPU spec.
+hardware_id: rtx_4080
+name: RTX 4080
+vram_gb: 16
+ram_gb: null
+cuda: true
+hardware_class: consumer_gpu
+source: vendored

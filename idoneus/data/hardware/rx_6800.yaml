@@ -1,0 +1,9 @@
+hardware_id: rx_6800
+name: Radeon RX 6800
+vram_gb: 16
+memory_bandwidth_gbps: 512
+engine_maturity: partial_rocm
+ram_gb: null
+cuda: false
+hardware_class: amd_consumer_gpu
+source: vendored

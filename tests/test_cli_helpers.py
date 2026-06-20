@@ -1,6 +1,7 @@
 """CLI helpers: app object, RunConfig load/resolve, hardware resolution, formatting."""
 
 import json
+from unittest.mock import patch
 
 import pytest
 import yaml
@@ -40,8 +41,12 @@ def test_resolve_nothing_returns_none():
     assert resolve_hardware(None) is None
 
 
-def test_probe_returns_none_in_mvp():
-    assert probe_hardware() is None
+def test_probe_returns_none_without_nvidia_smi():
+    with (
+        patch("idoneus.core.hardware.probe._run_nvidia_smi", return_value=None),
+        patch("idoneus.core.hardware.probe_apple.probe_apple_hardware", return_value=None),
+    ):
+        assert probe_hardware() is None
 
 
 # ------------------------------- RunConfig ----------------------------------

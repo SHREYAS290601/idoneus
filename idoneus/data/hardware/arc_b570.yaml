@@ -1,0 +1,9 @@
+hardware_id: arc_b570
+name: Intel Arc B570
+vram_gb: 10
+memory_bandwidth_gbps: 380
+engine_maturity: partial_xpu
+ram_gb: null
+cuda: false
+hardware_class: intel_consumer_gpu
+source: vendored

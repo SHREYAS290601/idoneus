@@ -46,6 +46,19 @@ Each phase lists deliverables and the acceptance criteria that close it.
 - Deliverables: test suite, sample configs, demo scenarios, known-hardware examples, README demo, resume bullets.
 - Accept: demo runs end-to-end on a real machine; eval gates are green.
 
+### Phase 8 — Wedge expansion (NVIDIA)
+- Deliverables: `wedge.yaml` registry, probe rules, 3 new GPUs (4070 Ti Super, 4080, 5070), 2 new models, `idoneus data validate`, wedge-gated candidates.
+- Accept: `data validate` passes; new entries are YAML + test only; ambiguous VRAM never guessed.
+
+### Phase 9 — Apple Silicon
+- Deliverables: M-series profiles, unified-memory feasibility, Apple probe, Ollama/llama.cpp wedge.
+- Accept: `profile` on Mac without `--gpu`; honest unified-memory labels.
+
+### Phase 10 — Runtimes & CLI gaps
+- Deliverables: vLLM measurer adapter, `recommend --config`, calibrate from stored
+  rows or `--run`, NL `--text` with configured Ollama LLM.
+- Accept: Plan §8 demo on NVIDIA with vLLM or Ollama; auditor gates unchanged.
+
 ## 3. Indicative Week-by-Week
 
 ```text

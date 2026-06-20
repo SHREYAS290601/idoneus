@@ -32,6 +32,9 @@ def check_load(
     if status is RiskStatus.PASS:
         reason = f"loads at batch=1 ({dc.DOCTOR_LOAD_MIN_CONTEXT}-token context)"
         fix = ""
+    elif hardware.is_unified_memory:
+        reason = "weights + minimal KV do not fit in unified memory at batch=1"
+        fix = "use a smaller model or a more aggressive quantization"
     else:
         reason = "weights + minimal KV do not fit in VRAM at batch=1"
         fix = "use a smaller model or a more aggressive quantization"
@@ -45,12 +48,17 @@ def check_context_oom(
     hardware: HardwareProfile,
     context_tokens: int,
 ) -> RiskFinding:
-    """Does the KV-cache at the *requested* context consume the VRAM headroom?"""
+    """Does the KV-cache at the *requested* context consume memory headroom?"""
     fit = evaluate(model, quant, runtime, hardware, context_tokens, 1)
     status = _fit_to_status(fit.status)
     if status is RiskStatus.PASS:
         reason = f"KV-cache at {context_tokens} tokens fits within headroom"
         fix = ""
+    elif hardware.is_unified_memory:
+        reason = (
+            f"KV-cache at {context_tokens} tokens overruns unified-memory headroom"
+        )
+        fix = "reduce context, or drop to a smaller model"
     else:
         reason = f"KV-cache at {context_tokens} tokens overruns VRAM headroom"
         fix = "reduce context, or drop to a smaller model"
@@ -71,6 +79,12 @@ def check_concurrency(
     if status is RiskStatus.PASS:
         reason = f"KV-cache fits at batch={batch} ({context_tokens} tokens)"
         fix = ""
+    elif hardware.is_unified_memory:
+        reason = (
+            f"KV-cache exceeds unified memory at batch={batch} "
+            f"({context_tokens} tokens)"
+        )
+        fix = f"serve at lower concurrency (batch < {batch}) or reduce context"
     else:
         reason = f"KV-cache exceeds VRAM at batch={batch} ({context_tokens} tokens)"
         fix = f"serve at lower concurrency (batch < {batch}) or reduce context"
@@ -85,6 +99,27 @@ def check_offload(
     context_tokens: int,
 ) -> RiskFinding:
     """Will this runtime silently spill to RAM (slow) rather than OOM?"""
+    if hardware.is_unified_memory:
+        fit = evaluate(model, quant, runtime, hardware, context_tokens, 1)
+        if fit.status is FitStatus.FITS:
+            return RiskFinding(
+                name=RiskName.OFFLOAD,
+                status=RiskStatus.PASS,
+                reason=(
+                    f"{runtime.value} uses the Apple unified-memory pool; "
+                    "no discrete VRAM offload path is expected"
+                ),
+            )
+        return RiskFinding(
+            name=RiskName.OFFLOAD,
+            status=RiskStatus.WARN,
+            reason=(
+                f"{runtime.value} may page to swap when unified memory is short, "
+                "running slower instead of failing cleanly"
+            ),
+            fix="reduce context / use a smaller quantized model",
+        )
+
     if runtime not in dc.OFFLOAD_RUNTIMES:
         return RiskFinding(
             name=RiskName.OFFLOAD,

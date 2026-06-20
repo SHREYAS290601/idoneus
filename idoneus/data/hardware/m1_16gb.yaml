@@ -1,0 +1,9 @@
+hardware_id: m1_16gb
+name: Apple M1 16GB
+unified_memory_gb: 16
+memory_bandwidth_gbps: 68
+engine_maturity: metal_llama_cpp
+ram_gb: null
+cuda: false
+hardware_class: apple_silicon
+source: vendored

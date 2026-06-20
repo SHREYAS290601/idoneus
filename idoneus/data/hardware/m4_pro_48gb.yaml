@@ -1,0 +1,9 @@
+hardware_id: m4_pro_48gb
+name: Apple M4 Pro 48GB
+unified_memory_gb: 48
+memory_bandwidth_gbps: 273
+engine_maturity: metal_llama_cpp
+ram_gb: null
+cuda: false
+hardware_class: apple_silicon
+source: vendored

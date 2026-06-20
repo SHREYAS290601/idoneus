@@ -34,25 +34,66 @@ Idoneus is that missing decision layer.
 ## Quickstart
 
 ```bash
-pip install idoneus
-idoneus profile
-idoneus recommend --text "fast qwen coding model on my 4090, 16k context, under 10s"
+pip install -e ".[dev]"
+export IDONEUS_DATA_DIR="${IDONEUS_DATA_DIR:-$PWD/.idoneus-data}"
+
+idoneus profile --gpu rtx_4090
+idoneus recommend --gpu rtx_4090 --task coding --context 16384 --model-family qwen
 ```
+
+## Live testing (GPU + Ollama)
+
+For real integration testing on a machine with an NVIDIA GPU (3060/3090/4090) and
+[Ollama](https://ollama.com) running:
+
+```bash
+export IDONEUS_MEASURER=ollama          # or pass --measurer ollama per command
+ollama pull qwen2.5-coder:7b            # see idoneus/cli/runtime/ollama_models.yaml
+
+idoneus test env                        # preflight: data dir, GPU probe, Ollama
+idoneus test probe                      # nvidia-smi → normalized profile
+idoneus test benchmark --config examples/calibrate/qwen7b-ollama-4k.yaml
+idoneus test calibrate                  # benchmark 2 wedge configs + learn factor
+idoneus test suite --offline            # run pytest (unit tests)
+idoneus test suite --live               # preflight env, then pytest
+```
+
+The same measurer is available on the production commands:
+
+```bash
+idoneus profile                         # auto-probes via nvidia-smi when no flags
+idoneus benchmark --config examples/calibrate/qwen7b-ollama-4k.yaml --measurer ollama
+idoneus calibrate --gpu rtx_4090 --run --measurer ollama
+```
+
+`--measurer null` (default) keeps the honest offline stub for CI and machines without
+Ollama.
+
+See [`DEMO.md`](DEMO.md) for the full walkthrough (doctor, calibrate, report). Natural
+language (`--text …`) needs a configured LLM; flags work offline.
 
 ## Example
 
 ```text
-$ idoneus recommend --gpu "RTX 4090" --model-family qwen --task coding \
-    --context 16000 --output-tokens 512 --latency 10s --deployment local
+$ idoneus recommend --gpu rtx_4090 --task coding --context 16384 --model-family qwen
 
-#1  qwen-14b · AWQ-4bit · vLLM
-    VRAM   20.3 GB ± 2.0   (estimated — calibrated +12% on this machine)
-    16k headroom: tight     Confidence: medium
-    Verdict: run this; verify with `idoneus benchmark --config rec.yaml`
+# Idoneus recommendation — rtx_4090
+
+#1  qwen2.5-coder-7b · GGUF-Q5 · llama.cpp
+    VRAM   5.5–6.8 GiB  (estimated)   fit: fits
+    confidence: estimated
+    Verdict: run this; verify with `idoneus benchmark`
+
+#2  qwen2.5-coder-7b · GGUF-Q5 · Ollama
+    VRAM   5.6–6.9 GiB  (estimated)   fit: fits
+    confidence: estimated
 
 Rejected
-  qwen-32b FP16 vLLM   weights exceed 24 GB VRAM
-  qwen-72b GGUF-Q4     borderline memory + latency target unlikely
+  qwen2.5-coder-14b · FP16 · vLLM  — model_weights_exceed_vram
+
+Assumptions
+  - memory is an uncalibrated estimate (+/-10%); run `idoneus calibrate` to tighten it
+  - no measured benchmarks available yet; confidence is 'estimated' (rules only)
 ```
 
 ## Commands
@@ -61,10 +102,12 @@ Rejected
 idoneus profile     detect/normalize local hardware
 idoneus recommend   ranked configs with ranges, confidence, risks, verdict
 idoneus doctor      what will break for a chosen config (and how to fix it)
-idoneus calibrate   learn this machine's correction factor from a few benchmarks
+idoneus calibrate   learn this machine's correction factor from stored benchmarks
 idoneus benchmark   measure a config and store the evidence
 idoneus compare     side-by-side candidate configs
 idoneus report      audited Markdown report
+idoneus test        live integration checks (probe, Ollama benchmark, pytest suite)
+idoneus data        validate vendored wedge YAML (`data validate`)
 ```
 
 ## How It Stays Honest
@@ -80,13 +123,15 @@ benchmark. The rule is simple: **hedge the estimate, commit to the verdict.**
 Focused, on purpose: local coding-model advice for **consumer GPUs**.
 
 ```text
-GPUs       RTX 3060 12GB · RTX 3090 24GB · RTX 4090 24GB
-Models     Qwen · DeepSeek-distill · Llama (coding-capable)
+GPUs       NVIDIA RTX 30/40/50 consumer cards · selected AMD/Intel discrete cards
+           Apple M2/M3 Pro/Max unified-memory profiles
+Models     Qwen · DeepSeek-distill · Llama · Code Llama · Mistral · GLM
+           — see `data/wedge.yaml`
 Runtimes   vLLM · llama.cpp · Ollama
 ```
 
 Narrow scope is what makes the recommendations accurate instead of shallow. Breadth
-comes later.
+is still controlled by authored YAML plus `idoneus data validate`.
 
 ## Non-Goals
 
@@ -96,14 +141,32 @@ measurement, or an autonomous agent that decides for you.
 
 ## Status & Roadmap
 
-MVP in development. Later, optional: a shared community benchmark corpus (same SQLite
-schema → managed libSQL), a FastAPI service wrapping the same core, and evals that
-upgrade the task-aware quality heuristic from labeled estimate to measured fact.
+**MVP + Phase 10 hooks ready** — CLI wired end-to-end with deterministic core,
+benchmark store, calibration, audited reports, Apple Silicon unified-memory support,
+`recommend --config`, Ollama live measurement, an env-configured vLLM measurement
+adapter, and optional Ollama-backed NL parsing. Missing runtime hooks still fail
+honestly instead of fabricating measurements.
+
+Later: shared community benchmark corpus, FastAPI service wrapping the same core, and
+evals that upgrade the task-aware quality heuristic from labeled estimate to measured
+fact.
+
+## Resume bullets
+
+- Built Idoneus, a CLI-first LLM inference decision engine that recommends model +
+  quantization + runtime + hardware configurations under VRAM, context, latency,
+  quality, and cost constraints — with deterministic feasibility rules, benchmark
+  evidence storage, confidence-aware ranking, and AI reports audited for unsupported claims.
+
+- Implemented a recommend-before-benchmark workflow: profile hardware, rank feasible
+  configs with calibrated uncertainty ranges, diagnose operational risks (context-OOM,
+  RAM offload, runtime mismatch), benchmark locally, and reuse measured TTFT, tokens/sec,
+  and peak-memory data to tighten future recommendations.
 
 ## Documentation
 
 ```text
-Architecture.md · Plan.md · Agents.md · Data_Model.md
+Architecture.md · Plan.md · Agents.md · Data_Model.md · DEMO.md
 Rule_Engine.md  · Benchmark_Schema.md · Evaluation.md · CLI_Design.md
 CLAUDE.md  (repo working guide)
 ```

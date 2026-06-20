@@ -1,0 +1,279 @@
+# Canonical MVP wedge — the gate for recommend, probe matching, and `data validate`.
+# Nothing enters candidate generation unless listed here (Phase 8+).
+version: 1
+
+hardware:
+  - rtx_5060
+  - rtx_5060_ti_16gb
+  - rtx_5070
+  - rtx_5070_ti
+  - rtx_5080
+  - rtx_5090
+  - rtx_4060
+  - rtx_4060_ti_8gb
+  - rtx_4060_ti_16gb
+  - rtx_4070
+  - rtx_4070_super
+  - rtx_4070_ti
+  - rtx_4070_ti_super
+  - rtx_4080
+  - rtx_4080_super
+  - rtx_4090
+  - rtx_3050_8gb
+  - rtx_3060
+  - rtx_3060_ti
+  - rtx_3070
+  - rtx_3070_ti
+  - rtx_3080_10gb
+  - rtx_3080_12gb
+  - rtx_3080_ti
+  - rtx_3090
+  - rtx_3090_ti
+  - rtx_2060_12gb
+  - rtx_2070_super
+  - rtx_2080_super
+  - rtx_2080_ti
+  - titan_rtx
+  - gtx_1080_ti
+  - titan_xp
+  - rx_6700_xt
+  - rx_6800
+  - rx_6800_xt
+  - rx_6900_xt
+  - rx_7600
+  - rx_7700_xt
+  - rx_7800_xt
+  - rx_7900_gre
+  - rx_7900_xt
+  - rx_7900_xtx
+  - radeon_pro_w7800
+  - radeon_pro_w7900
+  - arc_a580
+  - arc_a750
+  - arc_a770_8gb
+  - arc_a770_16gb
+  - arc_b570
+  - arc_b580
+  - m1_16gb
+  - m1_pro_32gb
+  - m1_max_64gb
+  - m1_ultra_128gb
+  - m2_24gb
+  - m2_pro_16gb
+  - m2_max_96gb
+  - m2_ultra_192gb
+  - m3_24gb
+  - m3_pro_18gb
+  - m3_max_36gb
+  - m3_max_48gb
+  - m3_max_128gb
+  - m3_ultra_512gb
+  - m4_16gb
+  - m4_32gb
+  - m4_pro_48gb
+  - m4_max_128gb
+
+models:
+  - qwen2.5-0.5b-instruct
+  - qwen2.5-1.5b-instruct
+  - qwen2.5-3b-instruct
+  - qwen2.5-7b-instruct
+  - qwen2.5-14b-instruct
+  - qwen2.5-32b-instruct
+  - qwen2.5-math-1.5b-instruct
+  - qwen2.5-math-7b-instruct
+  - qwen2.5-coder-0.5b
+  - qwen2.5-coder-1.5b
+  - qwen2.5-coder-3b
+  - qwen2.5-coder-7b
+  - qwen2.5-coder-14b
+  - qwen2.5-coder-32b
+  - qwen3-0.6b
+  - qwen3-1.7b
+  - qwen3-4b
+  - qwen3-8b
+  - qwen3-14b
+  - qwen3-32b
+  - deepseek-r1-distill-qwen-7b
+  - deepseek-r1-distill-qwen-14b
+  - deepseek-r1-distill-llama-8b
+  - llama-3.1-8b
+  - llama-3.2-3b-instruct
+  - codellama-7b-instruct
+  - codellama-13b-instruct
+  - mistral-7b-instruct-v0.3
+  - mistral-nemo-instruct-2407
+  - mathstral-7b-v0.1
+  - codestral-22b-v0.1
+  - mistral-small-24b-instruct-2501
+  - glm-4-9b-chat
+  - glm-4-9b-chat-1m
+  - glm-z1-9b-0414
+  - codegeex4-all-9b
+
+runtimes:
+  - vLLM
+  - llama.cpp
+  - Ollama
+
+probes:
+  nvidia:
+    # First matching rule wins (case-insensitive substring). Prefer specific names
+    # before generic VRAM bands — 12 GiB and 16 GiB cards share bands.
+    name_rules:
+      - patterns: ["5090"]
+        hardware_id: rtx_5090
+      - patterns: ["5080"]
+        hardware_id: rtx_5080
+      - patterns: ["5070 TI", "5070TI"]
+        hardware_id: rtx_5070_ti
+      - patterns: ["5070"]
+        hardware_id: rtx_5070
+      - patterns: ["5060 TI", "5060TI"]
+        hardware_id: rtx_5060_ti_16gb
+        min_vram_gib: 15
+        max_vram_gib: 17
+      - patterns: ["5060"]
+        hardware_id: rtx_5060
+      - patterns: ["4090"]
+        hardware_id: rtx_4090
+      - patterns: ["4080 SUPER", "4080SUPER"]
+        hardware_id: rtx_4080_super
+      - patterns: ["4080"]
+        hardware_id: rtx_4080
+      - patterns: ["4070 TI SUPER", "4070TI SUPER", "4070TISUPER"]
+        hardware_id: rtx_4070_ti_super
+      - patterns: ["4070 TI", "4070TI"]
+        hardware_id: rtx_4070_ti
+      - patterns: ["4070 SUPER", "4070SUPER"]
+        hardware_id: rtx_4070_super
+      - patterns: ["4070"]
+        hardware_id: rtx_4070
+      - patterns: ["4060 TI", "4060TI"]
+        hardware_id: rtx_4060_ti_16gb
+        min_vram_gib: 15
+        max_vram_gib: 17
+      - patterns: ["4060 TI", "4060TI"]
+        hardware_id: rtx_4060_ti_8gb
+        min_vram_gib: 7
+        max_vram_gib: 9
+      - patterns: ["4060"]
+        hardware_id: rtx_4060
+      - patterns: ["3090 TI", "3090TI"]
+        hardware_id: rtx_3090_ti
+      - patterns: ["3090"]
+        hardware_id: rtx_3090
+      - patterns: ["3080 TI", "3080TI"]
+        hardware_id: rtx_3080_ti
+      - patterns: ["3080"]
+        hardware_id: rtx_3080_12gb
+        min_vram_gib: 11
+        max_vram_gib: 13
+      - patterns: ["3080"]
+        hardware_id: rtx_3080_10gb
+        min_vram_gib: 9
+        max_vram_gib: 11
+      - patterns: ["3070 TI", "3070TI"]
+        hardware_id: rtx_3070_ti
+      - patterns: ["3070"]
+        hardware_id: rtx_3070
+      - patterns: ["3060 TI", "3060TI"]
+        hardware_id: rtx_3060_ti
+      - patterns: ["3060"]
+        hardware_id: rtx_3060
+      - patterns: ["3050"]
+        hardware_id: rtx_3050_8gb
+      - patterns: ["2080 TI", "2080TI"]
+        hardware_id: rtx_2080_ti
+      - patterns: ["2080 SUPER", "2080SUPER"]
+        hardware_id: rtx_2080_super
+      - patterns: ["2070 SUPER", "2070SUPER"]
+        hardware_id: rtx_2070_super
+      - patterns: ["2060"]
+        hardware_id: rtx_2060_12gb
+        min_vram_gib: 11
+        max_vram_gib: 13
+      - patterns: ["TITAN RTX"]
+        hardware_id: titan_rtx
+      - patterns: ["1080 TI", "1080TI"]
+        hardware_id: gtx_1080_ti
+      - patterns: ["TITAN XP"]
+        hardware_id: titan_xp
+    # VRAM-only fallback applies only when the band maps to a single wedge id.
+    vram_fallback: []
+  apple:
+    # Apple Silicon rules require a chip-name match plus a unified-memory band.
+    # Unknown chip/memory combinations are not guessed.
+    name_rules:
+      - patterns: ["M1 Ultra"]
+        min_unified_memory_gib: 120
+        max_unified_memory_gib: 132
+        hardware_id: m1_ultra_128gb
+      - patterns: ["M1 Max"]
+        min_unified_memory_gib: 60
+        max_unified_memory_gib: 68
+        hardware_id: m1_max_64gb
+      - patterns: ["M1 Pro"]
+        min_unified_memory_gib: 30
+        max_unified_memory_gib: 34
+        hardware_id: m1_pro_32gb
+      - patterns: ["M1"]
+        min_unified_memory_gib: 15
+        max_unified_memory_gib: 17
+        hardware_id: m1_16gb
+      - patterns: ["M2 Ultra"]
+        min_unified_memory_gib: 184
+        max_unified_memory_gib: 200
+        hardware_id: m2_ultra_192gb
+      - patterns: ["M2 Max"]
+        min_unified_memory_gib: 88
+        max_unified_memory_gib: 100
+        hardware_id: m2_max_96gb
+      - patterns: ["M2 Pro"]
+        min_unified_memory_gib: 15
+        max_unified_memory_gib: 17
+        hardware_id: m2_pro_16gb
+      - patterns: ["M2"]
+        min_unified_memory_gib: 22
+        max_unified_memory_gib: 26
+        hardware_id: m2_24gb
+      - patterns: ["M3 Ultra"]
+        min_unified_memory_gib: 500
+        max_unified_memory_gib: 524
+        hardware_id: m3_ultra_512gb
+      - patterns: ["M3 Pro"]
+        min_unified_memory_gib: 17
+        max_unified_memory_gib: 19
+        hardware_id: m3_pro_18gb
+      - patterns: ["M3 Max"]
+        min_unified_memory_gib: 120
+        max_unified_memory_gib: 132
+        hardware_id: m3_max_128gb
+      - patterns: ["M3 Max"]
+        min_unified_memory_gib: 35
+        max_unified_memory_gib: 37
+        hardware_id: m3_max_36gb
+      - patterns: ["M3 Max"]
+        min_unified_memory_gib: 47
+        max_unified_memory_gib: 49
+        hardware_id: m3_max_48gb
+      - patterns: ["M3"]
+        min_unified_memory_gib: 22
+        max_unified_memory_gib: 26
+        hardware_id: m3_24gb
+      - patterns: ["M4 Max"]
+        min_unified_memory_gib: 120
+        max_unified_memory_gib: 132
+        hardware_id: m4_max_128gb
+      - patterns: ["M4 Pro"]
+        min_unified_memory_gib: 44
+        max_unified_memory_gib: 52
+        hardware_id: m4_pro_48gb
+      - patterns: ["M4"]
+        min_unified_memory_gib: 15
+        max_unified_memory_gib: 17
+        hardware_id: m4_16gb
+      - patterns: ["M4"]
+        min_unified_memory_gib: 30
+        max_unified_memory_gib: 34
+        hardware_id: m4_32gb

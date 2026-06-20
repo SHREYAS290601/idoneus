@@ -1,0 +1,9 @@
+hardware_id: rx_7900_xt
+name: Radeon RX 7900 XT
+vram_gb: 20
+memory_bandwidth_gbps: 800
+engine_maturity: partial_rocm
+ram_gb: null
+cuda: false
+hardware_class: amd_consumer_gpu
+source: vendored

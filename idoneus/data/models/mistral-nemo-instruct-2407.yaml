@@ -1,0 +1,16 @@
+# Authored from mistralai/Mistral-Nemo-Instruct-2407 config.json.
+# Architecture numbers are copied facts, not estimates.
+model_id: mistral-nemo-instruct-2407
+family: mistral
+params_billion: 12
+layers: 40
+hidden_size: 5120
+num_attention_heads: 32
+num_key_value_heads: 8
+attention_head_dim: 128
+max_context_tokens: 131072
+tokenizer: mistral
+architecture: mistral
+quant_files: [FP16, AWQ-4bit, GPTQ-4bit, GGUF-Q4, GGUF-Q5]
+quality_tier: general
+source: vendored

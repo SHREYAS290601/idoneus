@@ -1,0 +1,9 @@
+hardware_id: rx_7600
+name: Radeon RX 7600
+vram_gb: 8
+memory_bandwidth_gbps: 288
+engine_maturity: partial_rocm
+ram_gb: null
+cuda: false
+hardware_class: amd_consumer_gpu
+source: vendored

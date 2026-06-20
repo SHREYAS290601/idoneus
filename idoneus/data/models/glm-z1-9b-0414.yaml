@@ -1,0 +1,15 @@
+# Authored from THUDM/GLM-Z1-9B-0414 config.json.
+# Architecture numbers are copied facts, not estimates.
+model_id: glm-z1-9b-0414
+family: glm
+params_billion: 9
+layers: 40
+hidden_size: 4096
+num_attention_heads: 32
+num_key_value_heads: 2
+max_context_tokens: 32768
+tokenizer: glm4
+architecture: glm4
+quant_files: [FP16, GPTQ-4bit, GGUF-Q4, GGUF-Q5]
+quality_tier: general
+source: vendored

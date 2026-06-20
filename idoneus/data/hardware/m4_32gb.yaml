@@ -1,0 +1,9 @@
+hardware_id: m4_32gb
+name: Apple M4 32GB
+unified_memory_gb: 32
+memory_bandwidth_gbps: 120
+engine_maturity: metal_llama_cpp
+ram_gb: null
+cuda: false
+hardware_class: apple_silicon
+source: vendored

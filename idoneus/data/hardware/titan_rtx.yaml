@@ -1,0 +1,8 @@
+hardware_id: titan_rtx
+name: Titan RTX
+vram_gb: 24
+memory_bandwidth_gbps: 672
+ram_gb: null
+cuda: true
+hardware_class: prosumer_gpu
+source: vendored

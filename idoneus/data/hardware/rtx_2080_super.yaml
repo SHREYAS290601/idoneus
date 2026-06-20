@@ -1,0 +1,8 @@
+hardware_id: rtx_2080_super
+name: RTX 2080 SUPER
+vram_gb: 8
+memory_bandwidth_gbps: 496
+ram_gb: null
+cuda: true
+hardware_class: consumer_gpu
+source: vendored

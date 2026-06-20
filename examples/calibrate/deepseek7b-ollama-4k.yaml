@@ -1,0 +1,7 @@
+model_id: deepseek-r1-distill-qwen-7b
+quant: GGUF-Q4
+runtime: Ollama
+hardware_id: rtx_4090
+context_tokens: 4096
+output_tokens: 64
+batch_size: 1

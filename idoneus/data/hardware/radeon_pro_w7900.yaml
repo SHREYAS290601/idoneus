@@ -1,0 +1,9 @@
+hardware_id: radeon_pro_w7900
+name: Radeon PRO W7900
+vram_gb: 48
+memory_bandwidth_gbps: 864
+engine_maturity: partial_rocm
+ram_gb: null
+cuda: false
+hardware_class: amd_workstation_gpu
+source: vendored

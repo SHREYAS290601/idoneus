@@ -58,6 +58,12 @@ def test_head_dim_derived():
     assert m.head_dim == 128  # 5120 / 40
 
 
+def test_head_dim_can_use_config_explicit_value():
+    m = ModelMetadata(**_meta(hidden_size=2560, num_attention_heads=32,
+                              attention_head_dim=128))
+    assert m.head_dim == 128
+
+
 def test_kv_heads_must_divide_attention_heads():
     with pytest.raises(ValidationError):
         ModelMetadata(**_meta(num_key_value_heads=7))
@@ -77,6 +83,33 @@ def test_hardware_probed_source_allowed_vendored_or_probed():
         HardwareProfile(
             hardware_id="x", name="x", vram_gb=24, cuda=True,
             hardware_class="consumer_gpu", source=DataSource.FETCHED,
+        )
+
+
+def test_apple_hardware_uses_unified_memory_not_vram():
+    hw = HardwareProfile(
+        hardware_id="m3_max_36gb",
+        name="Apple M3 Max 36GB",
+        unified_memory_gb=36,
+        cuda=False,
+        hardware_class="apple_silicon",
+        source=DataSource.VENDORED,
+    )
+    assert hw.vram_gb is None
+    assert hw.memory_capacity_gib == 36
+    assert hw.is_unified_memory
+
+
+def test_apple_hardware_rejects_fake_vram():
+    with pytest.raises(ValidationError):
+        HardwareProfile(
+            hardware_id="m3_max_36gb",
+            name="Apple M3 Max 36GB",
+            vram_gb=36,
+            unified_memory_gb=36,
+            cuda=False,
+            hardware_class="apple_silicon",
+            source=DataSource.VENDORED,
         )
 
 

@@ -1,0 +1,9 @@
+hardware_id: arc_b580
+name: Intel Arc B580
+vram_gb: 12
+memory_bandwidth_gbps: 456
+engine_maturity: partial_xpu
+ram_gb: null
+cuda: false
+hardware_class: intel_consumer_gpu
+source: vendored

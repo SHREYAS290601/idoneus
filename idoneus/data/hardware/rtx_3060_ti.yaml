@@ -1,0 +1,8 @@
+hardware_id: rtx_3060_ti
+name: RTX 3060 Ti
+vram_gb: 8
+memory_bandwidth_gbps: 448
+ram_gb: null
+cuda: true
+hardware_class: consumer_gpu
+source: vendored

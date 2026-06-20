@@ -1,0 +1,9 @@
+hardware_id: m3_max_128gb
+name: Apple M3 Max 128GB
+unified_memory_gb: 128
+memory_bandwidth_gbps: 400
+engine_maturity: metal_llama_cpp
+ram_gb: null
+cuda: false
+hardware_class: apple_silicon
+source: vendored

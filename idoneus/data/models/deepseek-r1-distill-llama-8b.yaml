@@ -1,0 +1,15 @@
+# Authored from deepseek-ai/DeepSeek-R1-Distill-Llama-8B config.json (HF, main).
+# Llama architecture; numbers are copied facts, not estimates.
+model_id: deepseek-r1-distill-llama-8b
+family: deepseek
+params_billion: 8
+layers: 32
+hidden_size: 4096
+num_attention_heads: 32
+num_key_value_heads: 8
+max_context_tokens: 131072
+tokenizer: llama
+architecture: llama
+quant_files: [FP16, AWQ-4bit, GPTQ-4bit, GGUF-Q4, GGUF-Q5]
+quality_tier: good-coding
+source: vendored

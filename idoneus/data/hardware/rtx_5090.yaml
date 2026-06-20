@@ -1,0 +1,10 @@
+hardware_id: rtx_5090
+name: RTX 5090
+vram_gb: 32
+memory_bandwidth_gbps: 1792
+fp8: true
+fp4: true
+ram_gb: null
+cuda: true
+hardware_class: consumer_gpu
+source: vendored

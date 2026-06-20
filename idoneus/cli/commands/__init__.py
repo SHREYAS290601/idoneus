@@ -6,8 +6,10 @@ from . import (  # noqa: F401  (registers @app.command on import)
     benchmark,
     calibrate,
     compare,
+    data,
     doctor,
     profile,
     recommend,
     report,
+    test,
 )

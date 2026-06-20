@@ -1,0 +1,9 @@
+hardware_id: m3_ultra_512gb
+name: Apple M3 Ultra 512GB
+unified_memory_gb: 512
+memory_bandwidth_gbps: 800
+engine_maturity: metal_llama_cpp
+ram_gb: null
+cuda: false
+hardware_class: apple_silicon
+source: vendored

@@ -33,6 +33,19 @@ def test_memory_claim_is_a_hedged_range_not_a_bare_number():
     assert "estimated" in mem.text or "calibrated" in mem.text
 
 
+def test_apple_memory_claim_uses_unified_memory_not_vram():
+    fit = evaluate(
+        load_model("qwen2.5-coder-14b"),
+        Quantization.GGUF_Q4,
+        Runtime.OLLAMA,
+        load_hardware("m3_max_36gb"),
+        16384,
+    )
+    texts = [c.text for c in claims_for_fit(fit)]
+    assert any("unified memory" in text for text in texts)
+    assert all("VRAM" not in text for text in texts)
+
+
 def test_scored_quality_claim_keeps_heuristic_label():
     res = recommend(RecommendationConstraints(task=Task.CODING, context_tokens=16384), HW)
     claims = claims_for_scored(res.top[0])

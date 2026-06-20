@@ -1,0 +1,9 @@
+hardware_id: rtx_4060
+name: RTX 4060
+vram_gb: 8
+memory_bandwidth_gbps: 272
+fp8: true
+ram_gb: null
+cuda: true
+hardware_class: consumer_gpu
+source: vendored

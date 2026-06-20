@@ -1,0 +1,9 @@
+hardware_id: rtx_4070
+name: RTX 4070
+vram_gb: 12
+memory_bandwidth_gbps: 504
+fp8: true
+ram_gb: null
+cuda: true
+hardware_class: consumer_gpu
+source: vendored

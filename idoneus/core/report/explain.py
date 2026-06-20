@@ -21,6 +21,12 @@ REASON_TEXT: dict[ReasonCode, str] = {
     ReasonCode.KV_CACHE_EXCEEDS_REMAINING_MEMORY: (
         "the KV-cache at this context overruns the remaining VRAM"
     ),
+    ReasonCode.MODEL_FOOTPRINT_EXCEEDS_UNIFIED_MEMORY: (
+        "model footprint exceeds available unified memory"
+    ),
+    ReasonCode.KV_CACHE_EXCEEDS_UNIFIED_MEMORY: (
+        "the KV-cache at this context overruns the remaining unified-memory pool"
+    ),
     ReasonCode.CONTEXT_EXCEEDS_MODEL_MAX: (
         "the requested context exceeds the model's maximum"
     ),
@@ -54,7 +60,8 @@ def _estimate_claim(fit: FitResult) -> Claim:
     est = fit.estimate
     assert est is not None  # only called when an estimate exists
     kind = "calibrated" if est.calibration_factor is not None else "estimated"
-    text = f"{kind} VRAM use {est.low_gib:.1f}–{est.high_gib:.1f} GiB"
+    memory_label = "unified memory" if _uses_unified_memory(fit) else "VRAM"
+    text = f"{kind} {memory_label} use {est.low_gib:.1f}–{est.high_gib:.1f} GiB"
     return Claim(text=text, label=ConfidenceLabel.ESTIMATED, backing="rule:memory_estimate")
 
 
@@ -62,12 +69,29 @@ def _fit_label(status: FitStatus) -> ConfidenceLabel:
     return ConfidenceLabel.UNKNOWN if status is FitStatus.UNKNOWN else ConfidenceLabel.ESTIMATED
 
 
+def _uses_unified_memory(fit: FitResult) -> bool:
+    return "unified memory" in fit.notes
+
+
+def _fit_text(fit: FitResult) -> str:
+    if not _uses_unified_memory(fit):
+        return _FIT_TEXT[fit.status]
+    return {
+        FitStatus.FITS: "fits within unified memory with headroom",
+        FitStatus.BORDERLINE: (
+            "borderline — the estimate band straddles the unified-memory limit"
+        ),
+        FitStatus.DOES_NOT_FIT: "does not fit in unified memory",
+        FitStatus.UNKNOWN: "cannot be decided from available metadata",
+    }[fit.status]
+
+
 def claims_for_fit(fit: FitResult) -> list[Claim]:
     """Explain a fit verdict + its reasons as labeled claims."""
     label = _fit_label(fit.status)
     claims = [
         Claim(
-            text=_FIT_TEXT[fit.status],
+            text=_fit_text(fit),
             label=label,
             backing=f"rule:fit:{fit.status.value}",
         )

@@ -45,6 +45,9 @@ def check_compatibility(
         reasons.append(ReasonCode.RUNTIME_NOT_COMPATIBLE)
         return reasons  # no rule -> can't evaluate gpu requirement
 
+    if rule.gpu_required and hardware.engine_maturity == "llama_cpp_only":
+        reasons.append(ReasonCode.RUNTIME_NOT_COMPATIBLE)
+
     if rule.gpu_required and not hardware.cuda:
         reasons.append(ReasonCode.GPU_REQUIRED_ABSENT)
 

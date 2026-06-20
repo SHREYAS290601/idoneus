@@ -1,0 +1,8 @@
+hardware_id: rtx_2070_super
+name: RTX 2070 SUPER
+vram_gb: 8
+memory_bandwidth_gbps: 448
+ram_gb: null
+cuda: true
+hardware_class: consumer_gpu
+source: vendored

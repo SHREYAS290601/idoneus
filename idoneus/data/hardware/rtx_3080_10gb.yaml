@@ -1,0 +1,9 @@
+# Authored hardware profile (source of truth). vram_gb is interpreted as GiB.
+# Basis: NVIDIA RTX 3080 10 GB consumer GPU spec.
+hardware_id: rtx_3080_10gb
+name: RTX 3080 10GB
+vram_gb: 10
+ram_gb: null
+cuda: true
+hardware_class: consumer_gpu
+source: vendored

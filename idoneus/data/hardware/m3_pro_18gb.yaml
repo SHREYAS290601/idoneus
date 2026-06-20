@@ -1,0 +1,9 @@
+# Authored hardware profile (source of truth). Apple Silicon uses unified memory,
+# not discrete GPU VRAM.
+hardware_id: m3_pro_18gb
+name: Apple M3 Pro 18GB
+unified_memory_gb: 18
+ram_gb: null        # filled by local probe (idoneus profile)
+cuda: false
+hardware_class: apple_silicon
+source: vendored

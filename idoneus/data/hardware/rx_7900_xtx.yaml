@@ -1,0 +1,12 @@
+# Authored hardware profile (source of truth). vram_gb is interpreted as GiB.
+# AMD profile is vendored for GGUF/Ollama/llama.cpp advice; CUDA-only runtimes are
+# rejected by compatibility rules until an authored ROCm runtime rule exists.
+hardware_id: rx_7900_xtx
+name: Radeon RX 7900 XTX
+vram_gb: 24
+memory_bandwidth_gbps: 960
+engine_maturity: partial_rocm
+ram_gb: null
+cuda: false
+hardware_class: amd_consumer_gpu
+source: vendored

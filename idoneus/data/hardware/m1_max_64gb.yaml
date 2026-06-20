@@ -1,0 +1,9 @@
+hardware_id: m1_max_64gb
+name: Apple M1 Max 64GB
+unified_memory_gb: 64
+memory_bandwidth_gbps: 400
+engine_maturity: metal_llama_cpp
+ram_gb: null
+cuda: false
+hardware_class: apple_silicon
+source: vendored

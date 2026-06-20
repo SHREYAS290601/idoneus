@@ -7,9 +7,10 @@ and a learned correction tightens the ranges — with no change to the core engi
 
 from __future__ import annotations
 
+from pathlib import Path
+
 import typer
 
-from ...core.ai.client import NullLLMClient
 from ...core.benchmark.retriever import SqliteEvidenceProvider
 from ...core.benchmark.store import BenchmarkStore
 from ...core.constraints.models import RecommendationConstraints
@@ -18,9 +19,11 @@ from ...core.enums import Deployment, Task
 from ...core.recommend.engine import recommend as run_recommend
 from ...core.recommend.results import RecommendationStatus
 from ..app import ExitCode, app
+from ..config import load_run_config
 from ..format import format_recommendation, to_json
 from ..hardware import resolve_hardware
 from ..inputs import constraints_from_flags
+from ..llm import resolve_llm_client
 
 _STATUS_EXIT = {
     RecommendationStatus.FOUND: ExitCode.SUCCESS,
@@ -41,18 +44,38 @@ def recommend(
     model_family: str | None = typer.Option(None, "--model-family"),
     deployment: Deployment = typer.Option(Deployment.LOCAL, "--deployment"),
     text: str | None = typer.Option(None, "--text", help="natural-language request"),
+    config: Path | None = typer.Option(
+        None,
+        "--config",
+        help="RunConfig YAML/JSON supplying hardware and workload defaults",
+    ),
     json_: bool = typer.Option(False, "--json"),
     neutral: bool = typer.Option(False, "--neutral", help="omit the verdict line"),
     explain: bool = typer.Option(False, "--explain"),
 ) -> None:
     """Rank feasible configs; print top-3 + reasoned rejections + a verdict."""
-    hardware = resolve_hardware(gpu, vram, ram)
+    cfg = None
+    if config is not None:
+        try:
+            cfg = load_run_config(config)
+        except (OSError, ValueError) as exc:
+            typer.echo(f"could not load config: {exc}", err=True)
+            raise typer.Exit(ExitCode.USAGE) from exc
+
+    hardware = cfg.resolve_hardware() if cfg is not None else resolve_hardware(gpu, vram, ram)
     if hardware is None:
         typer.echo("hardware required: pass --gpu (vendored id) or --gpu/--vram", err=True)
         raise typer.Exit(ExitCode.USAGE)
 
     constraints = _build_constraints(
-        text, task, context, output_tokens, latency, model_family, deployment
+        text,
+        task,
+        context,
+        output_tokens,
+        latency,
+        model_family,
+        deployment,
+        cfg,
     )
 
     store = BenchmarkStore()
@@ -82,9 +105,15 @@ def _build_constraints(
     latency: float | None,
     model_family: str | None,
     deployment: Deployment,
+    cfg,
 ) -> RecommendationConstraints:
     if text is not None:
-        parsed = parse_constraints(text, NullLLMClient())
+        try:
+            llm = resolve_llm_client()
+        except ValueError as exc:
+            typer.echo(str(exc), err=True)
+            raise typer.Exit(ExitCode.USAGE) from exc
+        parsed = parse_constraints(text, llm)
         if parsed.status is ParseStatus.NEEDS_CLARIFICATION:
             typer.echo(parsed.clarifying_question, err=True)
             typer.echo(
@@ -93,6 +122,20 @@ def _build_constraints(
             )
             raise typer.Exit(ExitCode.USAGE)
         return parsed.constraints  # type: ignore[return-value]
+
+    if cfg is not None:
+        model = cfg.resolve_model()
+        family = model_family
+        if family is None and model is not None:
+            family = model.family
+        return constraints_from_flags(
+            task,
+            context or cfg.context_tokens,
+            output_tokens if output_tokens != 256 else cfg.output_tokens,
+            latency,
+            family,
+            deployment,
+        ).model_copy(update={"batch_size": cfg.batch_size})
 
     return constraints_from_flags(
         task, context, output_tokens, latency, model_family, deployment

@@ -1,0 +1,7 @@
+# Map vendored model_id → local Ollama tag (pull these before live testing).
+qwen2.5-coder-7b: qwen2.5-coder:7b
+qwen2.5-coder-14b: qwen2.5-coder:14b
+qwen2.5-coder-32b: qwen2.5-coder:32b
+deepseek-r1-distill-qwen-7b: deepseek-r1:7b
+deepseek-r1-distill-qwen-14b: deepseek-r1:14b
+llama-3.1-8b: llama3.1:8b

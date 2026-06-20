@@ -1,0 +1,9 @@
+hardware_id: radeon_pro_w7800
+name: Radeon PRO W7800
+vram_gb: 32
+memory_bandwidth_gbps: 576
+engine_maturity: partial_rocm
+ram_gb: null
+cuda: false
+hardware_class: amd_workstation_gpu
+source: vendored

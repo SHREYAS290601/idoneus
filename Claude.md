@@ -14,9 +14,9 @@ It is **not** a chatbot, an AI wrapper, a VRAM calculator, or a benchmark runner
 is the decision layer between those things.
 
 **MVP wedge (stay inside it):** local coding-model advice for consumer GPUs —
-RTX 3060 / 3090 / 4090; Qwen / DeepSeek-distill / Llama; vLLM / llama.cpp / Ollama.
-Do not broaden scope without an explicit instruction; breadth is what makes the rules
-shallow and wrong.
+RTX 3060 / 3090 / 4090 / 4070 Ti SUPER / 4080 / 5070; Qwen / DeepSeek-distill /
+Llama; vLLM / llama.cpp / Ollama. The canonical list lives in `idoneus/data/wedge.yaml`;
+run `idoneus data validate` after any wedge change.
 
 ## Non-Negotiable Principles
 
@@ -99,12 +99,14 @@ structured outputs; they do not print, and they do not call AI for decisions.
 
 ## Conventions for Common Tasks
 
-- **Add a model to the wedge:** create `idoneus/data/models/<id>.yaml` with the full
-  metadata schema (`Data_Model.md` §6.1), set `source: vendored`. Add a feasibility
-  test.
+- **Add a model to the wedge:** add the id to `idoneus/data/wedge.yaml`, create
+  `idoneus/data/models/<id>.yaml` with the full metadata schema (`Data_Model.md` §6.1),
+  set `source: vendored`. Add a feasibility test. Run `idoneus data validate`.
 - **Add a compatibility rule:** edit `idoneus/data/compat/runtime_quant.yaml`. Rules
   are authored facts — cite the runtime doc in `notes`. Never let AI generate these.
-- **Add a hardware profile:** `idoneus/data/hardware/<id>.yaml`, `source: vendored`.
+- **Add a hardware profile:** add the id to `wedge.yaml`, create
+  `idoneus/data/hardware/<id>.yaml`, add an NVIDIA probe `name_rules` entry if
+  auto-probe should map to it. Run `idoneus data validate`.
 - **Touch the feasibility math:** it is deterministic and tested. Changing a constant
   (bytes/param, overhead, safety buffer) requires updating the corresponding test and
   noting the basis. No "AI says so" constants.

@@ -1,0 +1,10 @@
+hardware_id: rtx_5070_ti
+name: RTX 5070 Ti
+vram_gb: 16
+memory_bandwidth_gbps: 896
+fp8: true
+fp4: true
+ram_gb: null
+cuda: true
+hardware_class: consumer_gpu
+source: vendored

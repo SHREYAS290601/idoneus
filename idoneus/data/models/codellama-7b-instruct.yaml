@@ -1,0 +1,15 @@
+# Authored from meta-llama/CodeLlama-7b-Instruct-hf config.json.
+# Architecture numbers are copied facts, not estimates.
+model_id: codellama-7b-instruct
+family: codellama
+params_billion: 7
+layers: 32
+hidden_size: 4096
+num_attention_heads: 32
+num_key_value_heads: 32
+max_context_tokens: 16384
+tokenizer: llama
+architecture: llama
+quant_files: [FP16, AWQ-4bit, GPTQ-4bit, GGUF-Q4, GGUF-Q5]
+quality_tier: good-coding
+source: vendored

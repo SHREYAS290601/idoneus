@@ -66,6 +66,19 @@ def test_context_oom_and_offload_are_flagged_distinctly():
     assert res.blocking  # the context-OOM fail is blocking
 
 
+def test_apple_doctor_uses_unified_memory_copy():
+    res = diagnose(
+        load_model("qwen2.5-coder-32b"),
+        Quantization.GGUF_Q5,
+        Runtime.OLLAMA,
+        load_hardware("m2_pro_16gb"),
+        32768,
+    )
+    text = "\n".join(f.reason for f in res.findings)
+    assert "unified" in text
+    assert "VRAM" not in text
+
+
 def test_offload_passes_for_vllm():
     # vLLM does not silently offload — it OOMs. So offload risk is a pass for vLLM.
     res = diagnose(

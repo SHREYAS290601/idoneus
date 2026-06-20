@@ -1,0 +1,9 @@
+hardware_id: gtx_1080_ti
+name: GTX 1080 Ti
+vram_gb: 11
+memory_bandwidth_gbps: 484
+engine_maturity: llama_cpp_only
+ram_gb: null
+cuda: true
+hardware_class: legacy_gpu
+source: vendored

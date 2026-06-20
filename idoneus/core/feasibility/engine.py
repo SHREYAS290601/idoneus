@@ -17,6 +17,7 @@ from ..schemas import Calibration, FitResult, HardwareProfile, ModelMetadata
 from . import constants as c
 from .classify import classify_memory
 from .memory import estimate_total
+from .unified import classify_unified_memory
 
 
 def evaluate(
@@ -41,7 +42,7 @@ def evaluate(
         return FitResult(
             status=FitStatus.UNKNOWN,
             reason_codes=[ReasonCode.UNKNOWN_MODEL_METADATA],
-            available_gib=hardware.vram_gb,
+            available_gib=hardware.memory_capacity_gib,
             confidence=ConfidenceLabel.UNKNOWN,
             notes="no metadata for this model; not guessing",
         )
@@ -51,7 +52,7 @@ def evaluate(
         return FitResult(
             status=FitStatus.DOES_NOT_FIT,
             reason_codes=[ReasonCode.CONTEXT_EXCEEDS_MODEL_MAX],
-            available_gib=hardware.vram_gb,
+            available_gib=hardware.memory_capacity_gib,
             confidence=ConfidenceLabel.ESTIMATED,
             notes=(
                 f"requested {context_tokens} tokens exceeds model max "
@@ -64,14 +65,17 @@ def evaluate(
         return FitResult(
             status=FitStatus.DOES_NOT_FIT,
             reason_codes=compat_reasons,
-            available_gib=hardware.vram_gb,
+            available_gib=hardware.memory_capacity_gib,
             confidence=ConfidenceLabel.ESTIMATED,
         )
 
     estimate = estimate_total(
         model, quant, runtime, context_tokens, batch_size, calibration
     )
-    result = classify_memory(estimate, hardware.vram_gb)
+    if hardware.is_unified_memory:
+        result = classify_unified_memory(estimate, hardware.memory_capacity_gib)
+    else:
+        result = classify_memory(estimate, hardware.memory_capacity_gib)
     if calibration is not None:
         note = _calibration_note(context_tokens)
         # Preserve any note the classifier set rather than overwriting it.

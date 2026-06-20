@@ -1,0 +1,9 @@
+hardware_id: m4_max_128gb
+name: Apple M4 Max 128GB
+unified_memory_gb: 128
+memory_bandwidth_gbps: 546
+engine_maturity: metal_llama_cpp
+ram_gb: null
+cuda: false
+hardware_class: apple_silicon
+source: vendored

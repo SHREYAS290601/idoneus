@@ -1,0 +1,10 @@
+hardware_id: rtx_5060_ti_16gb
+name: RTX 5060 Ti 16GB
+vram_gb: 16
+memory_bandwidth_gbps: 448
+fp8: true
+fp4: true
+ram_gb: null
+cuda: true
+hardware_class: consumer_gpu
+source: vendored

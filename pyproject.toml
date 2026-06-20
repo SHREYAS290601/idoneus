@@ -30,6 +30,7 @@ packages = ["idoneus"]
 
 [tool.hatch.build.targets.wheel.force-include]
 "idoneus/data" = "idoneus/data"
+"idoneus/cli/runtime/ollama_models.yaml" = "idoneus/cli/runtime/ollama_models.yaml"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

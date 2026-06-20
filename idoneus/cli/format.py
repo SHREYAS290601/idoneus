@@ -38,13 +38,31 @@ def dump_structured(model: BaseModel, fmt: str) -> str:
 
 
 def format_profile(hw: HardwareProfile) -> str:
-    parts = [hw.name, f"{hw.vram_gb:.0f} GB VRAM"]
+    if hw.is_unified_memory:
+        parts = [hw.name, f"{hw.memory_capacity_gib:.0f} GB unified memory"]
+    else:
+        parts = [hw.name, f"{hw.memory_capacity_gib:.0f} GB VRAM"]
     if hw.ram_gb is not None:
         parts.append(f"{hw.ram_gb:.0f} GB RAM")
+    if hw.memory_bandwidth_gbps is not None:
+        parts.append(f"{hw.memory_bandwidth_gbps:.0f} GB/s")
+    accelerators = []
+    if hw.fp8:
+        accelerators.append("FP8")
+    if hw.fp4:
+        accelerators.append("FP4")
+    if accelerators:
+        parts.append("+".join(accelerators))
+    if hw.engine_maturity != "full":
+        parts.append(f"engine={hw.engine_maturity}")
     parts.append("CUDA" if hw.cuda else "no CUDA")
     parts.append(hw.hardware_class)
     parts.append(f"source={hw.source.value}")
     return " · ".join(parts)
+
+
+def _memory_label_from_notes(notes: str) -> str:
+    return "Unified memory" if "unified memory" in notes else "VRAM"
 
 
 def format_recommendation(
@@ -56,10 +74,11 @@ def format_recommendation(
     for i, s in enumerate(result.top, start=1):
         est = s.fit.estimate
         kind = "calibrated" if est and est.calibration_factor is not None else "estimated"
+        memory_label = _memory_label_from_notes(s.fit.notes)
         lines.append(f"#{i}  {s.model_id} · {s.quant.value} · {s.runtime.value}")
         if est is not None:
             lines.append(
-                f"    VRAM   {est.low_gib:.1f}\u2013{est.high_gib:.1f} GiB  "
+                f"    {memory_label:<14} {est.low_gib:.1f}\u2013{est.high_gib:.1f} GiB  "
                 f"({kind})   fit: {s.fit.status.value}"
             )
         lines.append(f"    confidence: {s.benchmark_confidence.value}")
@@ -92,7 +111,7 @@ def format_recommendation(
 
 def format_compare(rows: list[dict]) -> str:
     """Aligned side-by-side of candidate configs (fit, range, confidence, measured?)."""
-    header = f"{'config':<44} {'fit':<13} {'VRAM GiB':<16} {'confidence':<28} measured"
+    header = f"{'config':<44} {'fit':<13} {'Memory GiB':<16} {'confidence':<28} measured"
     lines = [header, "-" * len(header)]
     for r in rows:
         rng = r["range"] or "unknown"

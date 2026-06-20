@@ -1,0 +1,9 @@
+# Authored hardware profile (source of truth). vram_gb is interpreted as GiB.
+# Basis: NVIDIA RTX 3070 8 GB consumer GPU spec.
+hardware_id: rtx_3070
+name: RTX 3070
+vram_gb: 8
+ram_gb: null
+cuda: true
+hardware_class: consumer_gpu
+source: vendored

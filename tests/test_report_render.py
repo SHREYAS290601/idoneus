@@ -53,7 +53,7 @@ def test_doctor_section_included_when_provided():
 
 def test_none_feasible_renders_a_verdict():
     res = recommend(
-        RecommendationConstraints(task=Task.CODING, context_tokens=40000,
+        RecommendationConstraints(task=Task.CODING, context_tokens=200000,
                                   model_family="qwen"),
         HW,
     )
@@ -75,7 +75,7 @@ def test_paraphrase_never_touches_decision_bearing_claims():
             return "it'll probably be totally fine"
 
     res = recommend(
-        RecommendationConstraints(task=Task.CODING, context_tokens=40000,
+        RecommendationConstraints(task=Task.CODING, context_tokens=200000,
                                   model_family="qwen"),  # forces rejections + no-feasible
         HW,
     )

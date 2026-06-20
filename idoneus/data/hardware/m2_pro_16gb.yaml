@@ -1,0 +1,9 @@
+# Authored hardware profile (source of truth). Apple Silicon uses unified memory,
+# not discrete GPU VRAM.
+hardware_id: m2_pro_16gb
+name: Apple M2 Pro 16GB
+unified_memory_gb: 16
+ram_gb: null        # filled by local probe (idoneus profile)
+cuda: false
+hardware_class: apple_silicon
+source: vendored

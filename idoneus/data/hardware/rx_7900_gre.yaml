@@ -1,0 +1,9 @@
+hardware_id: rx_7900_gre
+name: Radeon RX 7900 GRE
+vram_gb: 16
+memory_bandwidth_gbps: 576
+engine_maturity: partial_rocm
+ram_gb: null
+cuda: false
+hardware_class: amd_consumer_gpu
+source: vendored

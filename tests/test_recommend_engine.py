@@ -1,16 +1,22 @@
 """Recommendation engine: ranking, evidence wiring, honest latency, rejections."""
 
+from unittest.mock import patch
+
 from idoneus.core.constraints.models import RecommendationConstraints
 from idoneus.core.enums import (
     ConfidenceLabel,
+    FitStatus,
     Quantization,
     ReasonCode,
+    Runtime,
     Task,
 )
 from idoneus.core.evidence.provider import EvidenceGrade, EvidenceMatch, none_match
 from idoneus.core.hardware.loader import load_hardware
+from idoneus.core.metadata.loader import load_model
 from idoneus.core.recommend.engine import recommend
-from idoneus.core.recommend.results import RecommendationStatus
+from idoneus.core.recommend.results import Candidate, CandidatePool, RecommendationStatus
+from idoneus.core.schemas import FitResult
 
 HW = load_hardware("rtx_4090")
 
@@ -106,14 +112,43 @@ def test_default_run_is_all_estimated_and_flags_it():
 
 
 def test_none_feasible_when_context_exceeds_all_models():
-    # qwen models max out at 32768; a 40k request leaves nothing feasible.
-    res = recommend(_constraints(model_family="qwen", context_tokens=40000), HW)
+    # qwen models in the wedge max out below 200k; this leaves nothing feasible.
+    res = recommend(_constraints(model_family="qwen", context_tokens=200000), HW)
     assert res.status is RecommendationStatus.NONE_FEASIBLE
     assert res.top == []
     assert res.rejected
     assert all(
         ReasonCode.CONTEXT_EXCEEDS_MODEL_MAX in r.reason_codes for r in res.rejected
     )
+
+
+def test_unknown_when_every_rejection_is_unknown_metadata():
+    # Evaluation §3: unknown metadata → unknown verdict, not a guess.
+    model = load_model("qwen2.5-coder-14b")
+    unknown_fit = FitResult(
+        status=FitStatus.UNKNOWN,
+        reason_codes=[ReasonCode.UNKNOWN_MODEL_METADATA],
+        available_gib=HW.vram_gb,
+        confidence=ConfidenceLabel.UNKNOWN,
+    )
+    rejected = [
+        Candidate(
+            model=model,
+            quant=Quantization.AWQ_4BIT,
+            runtime=Runtime.VLLM,
+            hardware_id=HW.hardware_id,
+            context_tokens=16384,
+            batch_size=1,
+            fit=unknown_fit,
+        ),
+    ]
+    pool = CandidatePool(feasible=[], rejected=rejected)
+    with patch("idoneus.core.recommend.engine.generate_candidates", return_value=pool):
+        res = recommend(_constraints(), HW)
+    assert res.status is RecommendationStatus.UNKNOWN
+    assert res.top == []
+    assert all(r.status is FitStatus.UNKNOWN for r in res.rejected)
+    assert all(ReasonCode.UNKNOWN_MODEL_METADATA in r.reason_codes for r in res.rejected)
 
 
 def test_calibration_sharpens_recommend_estimates_and_is_noted():

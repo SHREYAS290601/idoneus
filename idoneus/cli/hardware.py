@@ -48,9 +48,11 @@ def resolve_hardware(
 
 
 def probe_hardware() -> HardwareProfile | None:
-    """Best-effort local probe. Returns ``None`` when no probe is available (MVP).
+    """Best-effort local probe via nvidia-smi (see ``core.hardware.probe``).
 
-    A real GPU probe (nvidia-smi / torch) is environment-bound and lands later; until
-    then ``profile`` falls back to requesting ``--gpu/--vram`` (exit 4).
+    Returns ``None`` when nvidia-smi is unavailable or the GPU is outside the curated
+    wedge — ``profile`` then falls back to ``--gpu/--vram`` (exit 4).
     """
-    return None
+    from ..core.hardware.probe import probe_local_hardware
+
+    return probe_local_hardware()

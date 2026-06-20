@@ -1,0 +1,9 @@
+# Doctor blocking scenario: 14B GGUF on Ollama at 32k on a 12 GB 3060.
+# Use with: idoneus doctor --config examples/rtx3060-qwen14b-gguf-ollama.yaml  → exit 2
+model_id: qwen2.5-coder-14b
+quant: GGUF-Q4
+runtime: Ollama
+hardware_id: rtx_3060
+context_tokens: 32768
+output_tokens: 256
+batch_size: 1

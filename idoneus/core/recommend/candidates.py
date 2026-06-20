@@ -27,11 +27,16 @@ def _runtimes_for_quant(quant: Quantization) -> list[Runtime]:
 
 
 def _wedge_models(model_family: str | None) -> list[ModelMetadata]:
-    """All vendored models, optionally filtered to one family (case-insensitive)."""
+    """All vendored wedge models, optionally filtered to one family (case-insensitive)."""
+    from ..wedge.loader import wedge_model_ids
+
+    allowed = wedge_model_ids()
     models: list[ModelMetadata] = []
     for model_id in list_models():
+        if model_id not in allowed:
+            continue
         model = load_model(model_id)
-        if model is None:  # pragma: no cover - vendored ids always resolve
+        if model is None:  # pragma: no cover - wedge ids always resolve when validated
             continue
         if model_family is not None and model.family.lower() != model_family.lower():
             continue

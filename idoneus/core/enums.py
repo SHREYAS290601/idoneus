@@ -90,6 +90,8 @@ class ReasonCode(StrEnum):
     # feasibility (Rule_Engine.md §5)
     MODEL_WEIGHTS_EXCEED_VRAM = "model_weights_exceed_vram"
     KV_CACHE_EXCEEDS_REMAINING_MEMORY = "kv_cache_exceeds_remaining_memory"
+    MODEL_FOOTPRINT_EXCEEDS_UNIFIED_MEMORY = "model_footprint_exceeds_unified_memory"
+    KV_CACHE_EXCEEDS_UNIFIED_MEMORY = "kv_cache_exceeds_unified_memory"
     CONTEXT_EXCEEDS_MODEL_MAX = "context_exceeds_model_max"
     UNKNOWN_MODEL_METADATA = "unknown_model_metadata"
     # later phases (defined now, not yet emitted)

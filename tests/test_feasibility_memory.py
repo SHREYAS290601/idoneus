@@ -44,6 +44,13 @@ def test_kv_uses_head_dim_and_kv_heads():
     assert math.isclose(kv_cache_gib(model, 4096), expected, rel_tol=1e-12)
 
 
+def test_kv_uses_explicit_head_dim_when_config_provides_it():
+    model = load_model("qwen3-4b")  # hidden/heads is 80, config head_dim is 128
+    expected = 2 * 36 * 8 * 128 * 4096 * 1 * 2 / (2**30)
+    assert model.head_dim == 128
+    assert math.isclose(kv_cache_gib(model, 4096), expected, rel_tol=1e-12)
+
+
 def test_estimate_has_band_around_point():
     model = load_model("qwen2.5-coder-14b")
     est = estimate_total(model, Quantization.AWQ_4BIT, Runtime.VLLM, 16384)

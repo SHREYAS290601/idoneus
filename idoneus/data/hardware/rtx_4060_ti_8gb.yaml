@@ -1,0 +1,9 @@
+hardware_id: rtx_4060_ti_8gb
+name: RTX 4060 Ti 8GB
+vram_gb: 8
+memory_bandwidth_gbps: 288
+fp8: true
+ram_gb: null
+cuda: true
+hardware_class: consumer_gpu
+source: vendored

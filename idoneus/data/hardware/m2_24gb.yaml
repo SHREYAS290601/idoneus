@@ -1,0 +1,9 @@
+hardware_id: m2_24gb
+name: Apple M2 24GB
+unified_memory_gb: 24
+memory_bandwidth_gbps: 100
+engine_maturity: metal_llama_cpp
+ram_gb: null
+cuda: false
+hardware_class: apple_silicon
+source: vendored

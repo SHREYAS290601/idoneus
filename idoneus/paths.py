@@ -29,6 +29,7 @@ _CACHE_DIR_ENV = "IDONEUS_CACHE_DIR"
 
 #: Authored, vendored source-of-truth data shipped with the package.
 DATA_DIR: Path = Path(__file__).resolve().parent / "data"
+WEDGE_PATH: Path = DATA_DIR / "wedge.yaml"
 MODELS_DIR: Path = DATA_DIR / "models"
 HARDWARE_DIR: Path = DATA_DIR / "hardware"
 COMPAT_DIR: Path = DATA_DIR / "compat"

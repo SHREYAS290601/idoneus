@@ -1,0 +1,12 @@
+# Authored hardware profile (source of truth). vram_gb is interpreted as GiB.
+# Intel Arc profile is vendored for GGUF/Ollama/llama.cpp advice; CUDA-only runtimes
+# are rejected by compatibility rules.
+hardware_id: arc_a770_16gb
+name: Intel Arc A770 16GB
+vram_gb: 16
+memory_bandwidth_gbps: 560
+engine_maturity: partial_xpu
+ram_gb: null
+cuda: false
+hardware_class: intel_consumer_gpu
+source: vendored

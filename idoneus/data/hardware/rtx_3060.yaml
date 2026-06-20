@@ -3,6 +3,7 @@
 hardware_id: rtx_3060
 name: RTX 3060
 vram_gb: 12
+memory_bandwidth_gbps: 360
 ram_gb: null        # filled by local probe (idoneus profile, Phase 6)
 cuda: true
 hardware_class: consumer_gpu

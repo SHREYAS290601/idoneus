@@ -1,0 +1,8 @@
+# Small Ollama configs for live calibrate testing (4k context, low output tokens).
+model_id: qwen2.5-coder-7b
+quant: GGUF-Q4
+runtime: Ollama
+hardware_id: rtx_4090
+context_tokens: 4096
+output_tokens: 64
+batch_size: 1

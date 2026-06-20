@@ -1,0 +1,9 @@
+hardware_id: titan_xp
+name: Titan Xp
+vram_gb: 12
+memory_bandwidth_gbps: 547
+engine_maturity: llama_cpp_only
+ram_gb: null
+cuda: true
+hardware_class: legacy_gpu
+source: vendored

@@ -1,0 +1,15 @@
+# Authored from mistralai/Mistral-7B-Instruct-v0.3 config.json.
+# Architecture numbers are copied facts, not estimates.
+model_id: mistral-7b-instruct-v0.3
+family: mistral
+params_billion: 7
+layers: 32
+hidden_size: 4096
+num_attention_heads: 32
+num_key_value_heads: 8
+max_context_tokens: 32768
+tokenizer: mistral
+architecture: mistral
+quant_files: [FP16, AWQ-4bit, GPTQ-4bit, GGUF-Q4, GGUF-Q5]
+quality_tier: general
+source: vendored

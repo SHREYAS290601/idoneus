@@ -36,6 +36,7 @@ class ModelMetadata(_Base):
     hidden_size: int = Field(gt=0)
     num_attention_heads: int = Field(gt=0)
     num_key_value_heads: int = Field(gt=0)
+    attention_head_dim: int | None = Field(default=None, gt=0)
     max_context_tokens: int = Field(gt=0)
     tokenizer: str
     architecture: str
@@ -59,7 +60,9 @@ class ModelMetadata(_Base):
 
     @property
     def head_dim(self) -> int:
-        """Attention head dimension = hidden_size / num_attention_heads."""
+        """Attention head dimension used for KV-cache math."""
+        if self.attention_head_dim is not None:
+            return self.attention_head_dim
         return self.hidden_size // self.num_attention_heads
 
 
@@ -69,8 +72,13 @@ class ModelMetadata(_Base):
 class HardwareProfile(_Base):
     hardware_id: str
     name: str
-    vram_gb: float = Field(gt=0)  # interpreted as GiB throughout (see constants.py)
+    vram_gb: float | None = Field(default=None, gt=0)  # discrete GPU VRAM, GiB
+    unified_memory_gb: float | None = Field(default=None, gt=0)  # Apple unified RAM, GiB
     ram_gb: float | None = None  # filled by local probe (Phase 6)
+    memory_bandwidth_gbps: float | None = Field(default=None, gt=0)
+    fp8: bool = False
+    fp4: bool = False
+    engine_maturity: str = "full"
     cuda: bool
     hardware_class: str
     source: DataSource = DataSource.VENDORED
@@ -79,7 +87,29 @@ class HardwareProfile(_Base):
     def _check_source(self) -> HardwareProfile:
         if self.source not in (DataSource.VENDORED, DataSource.PROBED):
             raise ValueError("hardware source must be 'vendored' or 'probed'")
+        if self.hardware_class == "apple_silicon":
+            if self.unified_memory_gb is None:
+                raise ValueError("apple_silicon hardware must set unified_memory_gb")
+            if self.vram_gb is not None:
+                raise ValueError("apple_silicon hardware must not set vram_gb")
+            if self.cuda:
+                raise ValueError("apple_silicon hardware must not report CUDA")
+        elif self.vram_gb is None:
+            raise ValueError("non-Apple hardware must set vram_gb")
         return self
+
+    @property
+    def is_unified_memory(self) -> bool:
+        return self.hardware_class == "apple_silicon"
+
+    @property
+    def memory_capacity_gib(self) -> float:
+        """Memory pool available to the feasibility classifier, in GiB."""
+        if self.is_unified_memory:
+            assert self.unified_memory_gb is not None
+            return self.unified_memory_gb
+        assert self.vram_gb is not None
+        return self.vram_gb
 
 
 # --------------------------------------------------------------------------- #

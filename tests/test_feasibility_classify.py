@@ -66,6 +66,88 @@ def test_gguf_on_vllm_rejected_as_incompatible():
     assert ReasonCode.RUNTIME_NOT_COMPATIBLE in res.reason_codes
 
 
+def test_vllm_on_apple_rejected_without_cuda():
+    res = evaluate_config(
+        "qwen2.5-coder-14b", Quantization.AWQ_4BIT, Runtime.VLLM, "m3_max_36gb", 4096
+    )
+    assert res.status is FitStatus.DOES_NOT_FIT
+    assert ReasonCode.GPU_REQUIRED_ABSENT in res.reason_codes
+
+
+def test_cuda_runtime_on_amd_profile_rejected_without_guessing_rocm():
+    res = evaluate_config(
+        "mistral-7b-instruct-v0.3",
+        Quantization.AWQ_4BIT,
+        Runtime.VLLM,
+        "rx_7900_xtx",
+        4096,
+    )
+    assert res.status is FitStatus.DOES_NOT_FIT
+    assert ReasonCode.GPU_REQUIRED_ABSENT in res.reason_codes
+
+    gguf = evaluate_config(
+        "mistral-7b-instruct-v0.3",
+        Quantization.GGUF_Q4,
+        Runtime.OLLAMA,
+        "rx_7900_xtx",
+        4096,
+    )
+    assert gguf.status in (FitStatus.FITS, FitStatus.BORDERLINE)
+
+
+def test_pascal_profile_rejects_vllm_but_allows_gguf_path():
+    vllm = evaluate_config(
+        "qwen2.5-coder-7b",
+        Quantization.AWQ_4BIT,
+        Runtime.VLLM,
+        "gtx_1080_ti",
+        4096,
+    )
+    assert vllm.status is FitStatus.DOES_NOT_FIT
+    assert ReasonCode.RUNTIME_NOT_COMPATIBLE in vllm.reason_codes
+
+    gguf = evaluate_config(
+        "qwen2.5-coder-7b",
+        Quantization.GGUF_Q4,
+        Runtime.LLAMA_CPP,
+        "gtx_1080_ti",
+        4096,
+    )
+    assert gguf.status in (FitStatus.FITS, FitStatus.BORDERLINE)
+
+
+@pytest.mark.parametrize(
+    ("model_id", "family"),
+    [
+        ("qwen2.5-coder-1.5b", "qwen"),
+        ("mistral-nemo-instruct-2407", "mistral"),
+        ("glm-4-9b-chat", "glm"),
+    ],
+)
+def test_added_open_models_route_to_quantized_gguf(model_id, family):
+    model = load_model(model_id)
+    assert model.family == family
+    res = evaluate_config(model_id, Quantization.GGUF_Q4, Runtime.OLLAMA, "rtx_4090", 4096)
+    assert res.status is FitStatus.FITS
+
+
+def test_apple_unified_memory_overflow_uses_unified_reason():
+    res = evaluate_config(
+        "qwen2.5-coder-32b", Quantization.GGUF_Q5, Runtime.OLLAMA, "m2_pro_16gb", 32768
+    )
+    assert res.status in (FitStatus.BORDERLINE, FitStatus.DOES_NOT_FIT)
+    assert any(
+        code
+        in {
+            ReasonCode.MODEL_FOOTPRINT_EXCEEDS_UNIFIED_MEMORY,
+            ReasonCode.KV_CACHE_EXCEEDS_UNIFIED_MEMORY,
+        }
+        for code in res.reason_codes
+    )
+    assert ReasonCode.MODEL_WEIGHTS_EXCEED_VRAM not in res.reason_codes
+    assert "unified memory estimate" in res.notes
+
+
 def test_every_non_fit_has_a_reason_code():
     model = load_model("qwen2.5-coder-32b")
     hw = load_hardware("rtx_3060")

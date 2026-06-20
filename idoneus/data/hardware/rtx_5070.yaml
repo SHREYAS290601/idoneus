@@ -1,0 +1,9 @@
+# Authored hardware profile (source of truth). vram_gb is interpreted as GiB.
+# Basis: NVIDIA GeForce RTX 5070 12 GB consumer GPU spec.
+hardware_id: rtx_5070
+name: RTX 5070
+vram_gb: 12
+ram_gb: null
+cuda: true
+hardware_class: consumer_gpu
+source: vendored
