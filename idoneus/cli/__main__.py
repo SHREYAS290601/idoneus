@@ -1,12 +1,10 @@
 """Entrypoint: ``python -m idoneus.cli`` and the ``idoneus`` console script.
 
-Importing the commands package registers every command on ``app`` (each command module
-uses ``@app.command``).
+Importing ``app`` registers every command (app.py imports the commands package).
 """
 
 from __future__ import annotations
 
-from . import commands  # noqa: F401  (import registers commands on app)
 from .app import app
 
 if __name__ == "__main__":

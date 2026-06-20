@@ -41,3 +41,8 @@ target-version = "py311"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B"]
+
+[tool.ruff.lint.flake8-bugbear]
+# Typer's documented idiom puts Option/Argument in argument defaults (not a mutable
+# default-arg bug). Treat them as immutable calls so B008 does not flag the CLI.
+extend-immutable-calls = ["typer.Option", "typer.Argument"]

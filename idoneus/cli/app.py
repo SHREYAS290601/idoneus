@@ -29,3 +29,7 @@ app = typer.Typer(
     no_args_is_help=True,
     add_completion=False,
 )
+
+# Importing the command modules registers them on ``app`` (each uses @app.command).
+# ``app`` is defined above, so the commands' ``from ..app import app`` resolves cleanly.
+from . import commands  # noqa: E402, F401

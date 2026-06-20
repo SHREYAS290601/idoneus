@@ -12,6 +12,13 @@ import json
 import yaml
 from pydantic import BaseModel
 
+from ..core.doctor.results import DoctorResult, RiskStatus
+from ..core.recommend.results import RecommendationResult
+from ..core.report.explain import claims_for_scored
+from ..core.schemas import HardwareProfile
+
+_RISK_GLYPH = {RiskStatus.PASS: "\u2713", RiskStatus.WARN: "\u26a0", RiskStatus.FAIL: "\u2717"}
+
 
 def to_json(model: BaseModel) -> str:
     return json.dumps(model.model_dump(mode="json"), indent=2)
@@ -28,3 +35,69 @@ def dump_structured(model: BaseModel, fmt: str) -> str:
     if fmt == "yaml":
         return to_yaml(model)
     raise ValueError(f"unsupported structured format: {fmt!r}")
+
+
+def format_profile(hw: HardwareProfile) -> str:
+    parts = [hw.name, f"{hw.vram_gb:.0f} GB VRAM"]
+    if hw.ram_gb is not None:
+        parts.append(f"{hw.ram_gb:.0f} GB RAM")
+    parts.append("CUDA" if hw.cuda else "no CUDA")
+    parts.append(hw.hardware_class)
+    parts.append(f"source={hw.source.value}")
+    return " · ".join(parts)
+
+
+def format_recommendation(
+    result: RecommendationResult, *, neutral: bool = False, explain: bool = False
+) -> str:
+    """Compact, honest terminal rendering: ranges + inline labels + verdict (CLI §3)."""
+    lines = [f"# Idoneus recommendation — {result.hardware_id}", ""]
+
+    for i, s in enumerate(result.top, start=1):
+        est = s.fit.estimate
+        kind = "calibrated" if est and est.calibration_factor is not None else "estimated"
+        lines.append(f"#{i}  {s.model_id} · {s.quant.value} · {s.runtime.value}")
+        if est is not None:
+            lines.append(
+                f"    VRAM   {est.low_gib:.1f}\u2013{est.high_gib:.1f} GiB  "
+                f"({kind})   fit: {s.fit.status.value}"
+            )
+        lines.append(f"    confidence: {s.benchmark_confidence.value}")
+        if explain:
+            for claim in claims_for_scored(s):
+                lines.append(f"      - {claim.text}  [{claim.label.value}]")
+        if i == 1 and not neutral:
+            lines.append("    Verdict: run this; verify with `idoneus benchmark`")
+        lines.append("")
+
+    if not result.top:
+        lines.append("No feasible configuration under these constraints.")
+        lines.append("")
+
+    if result.rejected:
+        lines.append("Rejected")
+        for r in result.rejected:
+            reasons = ", ".join(c.value for c in r.reason_codes)
+            lines.append(f"  {r.model_id} · {r.quant.value} · {r.runtime.value}  — {reasons}")
+        lines.append("")
+
+    if result.assumptions:
+        lines.append("Assumptions")
+        for a in result.assumptions:
+            lines.append(f"  - {a}")
+        lines.append("")
+
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def format_doctor(result: DoctorResult) -> str:
+    """Per-risk pass/warn/fail with glyphs, reasons, and fixes (CLI §3)."""
+    lines = []
+    for f in result.findings:
+        glyph = _RISK_GLYPH[f.status]
+        lines.append(f"{glyph} {f.name.value}: {f.reason}")
+        if f.fix:
+            lines.append(f"    fix: {f.fix}")
+    verdict = "blocking risk found" if result.blocking else "no blocking risks"
+    lines.append(f"=> {verdict}")
+    return "\n".join(lines) + "\n"
