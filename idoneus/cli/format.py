@@ -90,6 +90,19 @@ def format_recommendation(
     return "\n".join(lines).rstrip() + "\n"
 
 
+def format_compare(rows: list[dict]) -> str:
+    """Aligned side-by-side of candidate configs (fit, range, confidence, measured?)."""
+    header = f"{'config':<44} {'fit':<13} {'VRAM GiB':<16} {'confidence':<28} measured"
+    lines = [header, "-" * len(header)]
+    for r in rows:
+        rng = r["range"] or "unknown"
+        lines.append(
+            f"{r['config']:<44} {r['fit']:<13} {rng:<16} {r['confidence']:<28} "
+            f"{'yes' if r['measured'] else 'no'}"
+        )
+    return "\n".join(lines) + "\n"
+
+
 def format_doctor(result: DoctorResult) -> str:
     """Per-risk pass/warn/fail with glyphs, reasons, and fixes (CLI §3)."""
     lines = []

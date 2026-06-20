@@ -2,4 +2,9 @@
 
 from __future__ import annotations
 
-from . import profile, recommend  # noqa: F401  (registers @app.command on import)
+from . import (  # noqa: F401  (registers @app.command on import)
+    compare,
+    doctor,
+    profile,
+    recommend,
+)
